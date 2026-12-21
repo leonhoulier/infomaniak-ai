@@ -1,0 +1,748 @@
+{
+  "catalogue_id": "api.3286512e1edf05182a91",
+  "source": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/s3aas",
+  "operation": {
+    "method": "get",
+    "uri": "get/1/public_clouds/s3aas",
+    "path": "https://api.infomaniak.com/1/public_clouds/s3aas",
+    "meta": {
+      "tags": ["Object Storage"],
+      "summary": "List All Object Storages",
+      "description": "List all Object Storages for all public clouds in the given account",
+      "operationId": "Public/CloudListAllObjectStorages",
+      "parameters": [
+        {
+          "description": "*Optional* : Allows loading additional data about a resource, which may include related resources.",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "type": "string",
+            "enum": ["projects", "tags"]
+          },
+          "x-values": ["projects", "tags"],
+          "name": "with",
+          "in": "query"
+        },
+        {
+          "description": "The account identifier",
+          "required": true,
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "account_id",
+            "type": "integer",
+            "description": "Unique identifier of the `account` that is related to the resource `{name}`"
+          },
+          "name": "account_id",
+          "in": "query"
+        },
+        {
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "filter",
+            "type": "object",
+            "properties": {
+              "regions": {
+                "title": "regions",
+                "type": "array",
+                "items": {
+                  "title": "item",
+                  "enum": ["dc4-a"],
+                  "type": "string"
+                }
+              },
+              "search": {
+                "title": "search",
+                "type": "string",
+                "description": "Search by name or identifier"
+              },
+              "statuses": {
+                "title": "statuses",
+                "type": "array",
+                "items": {
+                  "title": "item",
+                  "enum": [
+                    "\"deleted\"",
+                    "\"deleting\"",
+                    "\"error\"",
+                    "\"ok\"",
+                    "\"suspended\"",
+                    "\"unknown\""
+                  ],
+                  "type": "string"
+                }
+              },
+              "tags": {
+                "title": "tags",
+                "type": "array",
+                "items": {
+                  "title": "item",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "Available filters"
+          },
+          "name": "filter",
+          "in": "query"
+        },
+        {
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "public_cloud_id",
+            "type": "integer"
+          },
+          "name": "public_cloud_id",
+          "in": "query"
+        },
+        {
+          "description": "*Optional* :  If you pass this parameter with the value `total`, then the response will be the number of items in the collection, instead of the items themselves.<br />\nPart of the `total` capacity\n",
+          "schema": {
+            "enum": ["total"],
+            "type": "string"
+          },
+          "name": "return",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the page number<br />\nPart of the `pagination` capacity\n",
+          "schema": {
+            "description": "*Optional parameter* that define the page number<br />\nPart of the `pagination` capacity\n",
+            "type": "integer",
+            "default": 1
+          },
+          "name": "page",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the number of items per page<br />\nPart of the `pagination` capacity\n",
+          "schema": {
+            "description": "*Optional parameter* that define the number of items per page<br />\nPart of the `pagination` capacity\n",
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": "per_page",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the field used for sorting<br />\nPart of the `sort` capacity\n",
+          "style": "form",
+          "explode": false,
+          "schema": {
+            "description": "*Optional parameter* that define the field used for sorting<br />\nPart of the `sort` capacity\n",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "enum": ["bucket", "region"]
+          },
+          "name": "order_by",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the default sort order<br />\nPart of the `sort` capacity\n",
+          "schema": {
+            "enum": ["asc", "desc"],
+            "type": "string",
+            "default": "asc"
+          },
+          "name": "order",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the sorting order for a field<br />\nBy default **order** is used<br />\nPart of the `sort` capacity\n",
+          "style": "deepObject",
+          "explode": true,
+          "schema": {
+            "description": "*Optional parameter* that define the sorting order for a field<br />\nBy default **order** is used<br />\nPart of the `sort` capacity\n",
+            "type": "object",
+            "enum": ["asc", "desc"]
+          },
+          "name": "order_for",
+          "in": "query"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "enum": ["success", "error", "asynchronous"],
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "title": "Object Storage",
+                          "x-ref": "ObjectStorage",
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "title": "Unique identifier",
+                              "type": "string",
+                              "description": "Object Storage unique identifier",
+                              "required": true
+                            },
+                            "bucket": {
+                              "title": "bucket",
+                              "type": "string",
+                              "description": "Bucket name",
+                              "required": true
+                            },
+                            "region": {
+                              "title": "region",
+                              "type": "string",
+                              "description": "Object Storage region",
+                              "required": true
+                            },
+                            "endpoint": {
+                              "title": "endpoint",
+                              "type": "string",
+                              "description": "S3 API endpoint",
+                              "required": true
+                            },
+                            "region_s3": {
+                              "title": "region_s3",
+                              "type": "string",
+                              "description": "S3 API region",
+                              "required": true
+                            },
+                            "status": {
+                              "title": "status",
+                              "enum": [
+                                "deleted",
+                                "deleting",
+                                "error",
+                                "ok",
+                                "suspended",
+                                "unknown"
+                              ],
+                              "type": "string",
+                              "description": "Object Storage status",
+                              "x-optional": true
+                            },
+                            "is_public": {
+                              "title": "is_public",
+                              "type": "boolean",
+                              "description": "Are the bucket files public",
+                              "x-optional": true
+                            },
+                            "versioning_enabled": {
+                              "title": "versioning_enabled",
+                              "type": "boolean",
+                              "description": "Is versioning enabled",
+                              "x-optional": true
+                            },
+                            "noncurrent_days": {
+                              "title": "noncurrent_days",
+                              "type": "integer",
+                              "description": "Number of noncurrent days before deleting a noncurrent version",
+                              "x-optional": true,
+                              "x-conditional": true
+                            },
+                            "newer_noncurrent_versions": {
+                              "title": "newer_noncurrent_versions",
+                              "type": "integer",
+                              "description": "Number of noncurrent versions to keep",
+                              "x-optional": true,
+                              "x-conditional": true
+                            },
+                            "replication_enabled": {
+                              "title": "replication_enabled",
+                              "type": "boolean",
+                              "description": "Are the bucket files being replicated to another DC",
+                              "x-optional": true
+                            },
+                            "object_lock_enabled": {
+                              "title": "object_lock_enabled",
+                              "type": "boolean",
+                              "description": "Is object lock enabled",
+                              "x-optional": true
+                            },
+                            "object_lock_mode": {
+                              "title": "object_lock_mode",
+                              "enum": ["COMPLIANCE"],
+                              "type": "string",
+                              "description": "Object lock mode",
+                              "x-optional": true,
+                              "x-conditional": true
+                            },
+                            "object_lock_retention_days": {
+                              "title": "object_lock_retention_days",
+                              "type": "integer",
+                              "description": "Retention period in days",
+                              "x-optional": true,
+                              "x-conditional": true
+                            },
+                            "object_lock_retention_years": {
+                              "title": "object_lock_retention_years",
+                              "type": "integer",
+                              "description": "Retention period in years",
+                              "x-optional": true,
+                              "x-conditional": true
+                            },
+                            "object_count": {
+                              "title": "object_count",
+                              "type": "integer",
+                              "description": "Object Storage object count",
+                              "x-optional": true
+                            },
+                            "storage_used": {
+                              "title": "storage_used",
+                              "type": "integer",
+                              "description": "Object Storage used storage in kb",
+                              "x-optional": true
+                            },
+                            "replication_object_count": {
+                              "title": "replication_object_count",
+                              "type": "integer",
+                              "description": "Replication object count",
+                              "x-optional": true
+                            },
+                            "replication_storage_used": {
+                              "title": "replication_storage_used",
+                              "type": "integer",
+                              "description": "Replication used storage in kb",
+                              "x-optional": true
+                            },
+                            "public_url": {
+                              "title": "public_url",
+                              "type": "string",
+                              "description": "Public URL used for connecting to a file on a public bucket (is_public:true)",
+                              "required": true
+                            },
+                            "filestash_url": {
+                              "title": "filestash_url",
+                              "type": "string",
+                              "description": "URL to connect to Filestash with pre-authenticated S3 credentials",
+                              "x-optional": true
+                            },
+                            "project": {
+                              "title": "Service Project",
+                              "x-ref": "ServiceProject",
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "title": "Unique identifier",
+                                  "type": "integer",
+                                  "description": "Project unique identifier",
+                                  "required": true
+                                },
+                                "public_cloud_id": {
+                                  "title": "public_cloud_id",
+                                  "type": "integer",
+                                  "description": "Public Cloud unique identifier",
+                                  "required": true
+                                },
+                                "name": {
+                                  "title": "name",
+                                  "type": "string",
+                                  "description": "Project Name",
+                                  "required": true
+                                },
+                                "open_stack_name": {
+                                  "title": "open_stack_name",
+                                  "type": "string",
+                                  "description": "Project OpenStack Name",
+                                  "required": true
+                                }
+                              },
+                              "x-conditional": true
+                            },
+                            "taggable_type": {
+                              "title": "taggable_type",
+                              "type": "string",
+                              "description": "Used for modifying tags",
+                              "x-conditional": true,
+                              "x-with": ["tags"]
+                            },
+                            "taggable_id": {
+                              "title": "taggable_id",
+                              "type": "integer",
+                              "description": "Used for modifying tags",
+                              "x-conditional": true,
+                              "x-with": ["tags"]
+                            },
+                            "tags": {
+                              "title": "tags",
+                              "type": "array",
+                              "items": {
+                                "title": "Tag",
+                                "x-ref": "Tag",
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "title": "Unique identifier",
+                                    "type": "integer",
+                                    "description": "Unique identifier of the resource `Tag`",
+                                    "required": true
+                                  },
+                                  "name": {
+                                    "title": "name",
+                                    "type": "string",
+                                    "description": "Name of the resource `Tag`",
+                                    "required": true
+                                  },
+                                  "color": {
+                                    "title": "color",
+                                    "type": "integer",
+                                    "required": true
+                                  },
+                                  "product_count": {
+                                    "title": "product_count",
+                                    "type": "integer",
+                                    "description": "Product count related to the resource `Tag`",
+                                    "x-conditional": true,
+                                    "x-with": ["#products"]
+                                  }
+                                }
+                              },
+                              "description": "List of tags",
+                              "x-conditional": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "total": {
+                        "type": "integer",
+                        "description": "Total number of items\nAdded when using query parameter `page`\n"
+                      },
+                      "page": {
+                        "type": "integer",
+                        "description": "Number of the current page\nAdded when using query parameter `page`\n"
+                      },
+                      "pages": {
+                        "type": "integer",
+                        "description": "Total number of pages\nAdded when using query parameter `page`\n"
+                      },
+                      "items_per_page": {
+                        "type": "integer",
+                        "description": "Number of items per page\nAdded when using query parameter `page`\n"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Unauthorized",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 401",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": ["not_authorized"],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>not_authorized</strong>: Triggered when the user is not authorized to access this resource.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Not Found",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 404",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": ["object_not_found"],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>object_not_found</strong>: Triggered when the asked entity is not accessible.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "x-version": 1,
+      "x-category": "Public Cloud",
+      "x-subCategory": "Object Storage",
+      "x-visible": true,
+      "x-capabilities": [
+        {
+          "name": "countable",
+          "description": "Give the total number of records\n",
+          "values": []
+        },
+        {
+          "name": "paginable",
+          "description": "Group a request's items in pages and define which page you want to display\n",
+          "values": []
+        },
+        {
+          "name": "sortable",
+          "values": []
+        }
+      ],
+      "x-scopes": ["public_cloud"],
+      "x-badges": [],
+      "x-paginable": true,
+      "x-sortable": true,
+      "x-auth-user": true,
+      "queryParameters": [
+        {
+          "description": "*Optional* : Allows loading additional data about a resource, which may include related resources.",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "type": "string",
+            "enum": ["projects", "tags"]
+          },
+          "x-values": ["projects", "tags"],
+          "name": "with",
+          "in": "query"
+        },
+        {
+          "description": "The account identifier",
+          "required": true,
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "account_id",
+            "type": "integer",
+            "description": "Unique identifier of the `account` that is related to the resource `{name}`"
+          },
+          "name": "account_id",
+          "in": "query"
+        },
+        {
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "filter",
+            "type": "object",
+            "properties": {
+              "regions": {
+                "title": "regions",
+                "type": "array",
+                "items": {
+                  "title": "item",
+                  "enum": ["dc4-a"],
+                  "type": "string"
+                }
+              },
+              "search": {
+                "title": "search",
+                "type": "string",
+                "description": "Search by name or identifier"
+              },
+              "statuses": {
+                "title": "statuses",
+                "type": "array",
+                "items": {
+                  "title": "item",
+                  "enum": [
+                    "\"deleted\"",
+                    "\"deleting\"",
+                    "\"error\"",
+                    "\"ok\"",
+                    "\"suspended\"",
+                    "\"unknown\""
+                  ],
+                  "type": "string"
+                }
+              },
+              "tags": {
+                "title": "tags",
+                "type": "array",
+                "items": {
+                  "title": "item",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "Available filters"
+          },
+          "name": "filter",
+          "in": "query"
+        },
+        {
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "public_cloud_id",
+            "type": "integer"
+          },
+          "name": "public_cloud_id",
+          "in": "query"
+        },
+        {
+          "description": "*Optional* :  If you pass this parameter with the value `total`, then the response will be the number of items in the collection, instead of the items themselves.<br />\nPart of the `total` capacity\n",
+          "schema": {
+            "enum": ["total"],
+            "type": "string"
+          },
+          "name": "return",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the page number<br />\nPart of the `pagination` capacity\n",
+          "schema": {
+            "description": "*Optional parameter* that define the page number<br />\nPart of the `pagination` capacity\n",
+            "type": "integer",
+            "default": 1
+          },
+          "name": "page",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the number of items per page<br />\nPart of the `pagination` capacity\n",
+          "schema": {
+            "description": "*Optional parameter* that define the number of items per page<br />\nPart of the `pagination` capacity\n",
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": "per_page",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the field used for sorting<br />\nPart of the `sort` capacity\n",
+          "style": "form",
+          "explode": false,
+          "schema": {
+            "description": "*Optional parameter* that define the field used for sorting<br />\nPart of the `sort` capacity\n",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "enum": ["bucket", "region"]
+          },
+          "name": "order_by",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the default sort order<br />\nPart of the `sort` capacity\n",
+          "schema": {
+            "enum": ["asc", "desc"],
+            "type": "string",
+            "default": "asc"
+          },
+          "name": "order",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the sorting order for a field<br />\nBy default **order** is used<br />\nPart of the `sort` capacity\n",
+          "style": "deepObject",
+          "explode": true,
+          "schema": {
+            "description": "*Optional parameter* that define the sorting order for a field<br />\nBy default **order** is used<br />\nPart of the `sort` capacity\n",
+            "type": "object",
+            "enum": ["asc", "desc"]
+          },
+          "name": "order_for",
+          "in": "query"
+        }
+      ],
+      "pathParameters": [],
+      "headerParameters": [],
+      "x-codeSamples": [
+        {
+          "lang": "Curl",
+          "label": "Curl",
+          "source": "curl -G \\\n -H \"Authorization: Bearer YOUR-TOKEN-HERE\" \\\n -H \"Content-Type: application/json\" \\\n'https://api.infomaniak.com/1/public_clouds/s3aas?account_id=76114'\n"
+        }
+      ],
+      "x-is-beta": false,
+      "x-is-public-cloud": true
+    }
+  }
+}

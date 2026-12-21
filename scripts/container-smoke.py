@@ -59,11 +59,11 @@ await client.connect(new StreamableHTTPClientTransport(new URL('http://127.0.0.1
 const tools=await client.listTools();
 const status=await client.callTool({name:'infomaniak_status',arguments:{}});
 const expected=['infomaniak_status','infomaniak_search','infomaniak_catalogue','infomaniak_read','infomaniak_plan','infomaniak_execute','infomaniak_operation','infomaniak_cancel','infomaniak_docs_search','infomaniak_docs_read'];
-if(tools.tools.length!==expected.length||expected.some(name=>!tools.tools.some(tool=>tool.name===name))||status.structuredContent.catalogue.operations!==1514||status.structuredContent.writes_enabled!==false)throw new Error('Unexpected runtime capabilities');
+if(tools.tools.length!==expected.length||expected.some(name=>!tools.tools.some(tool=>tool.name===name))||status.structuredContent.catalogue.operations!==1620||status.structuredContent.writes_enabled!==false)throw new Error('Unexpected runtime capabilities');
 const denied=await client.callTool({name:'infomaniak_plan',arguments:{operation:'dns.record.create',arguments:{account_id:10,zone:'example.com',source:'test',type:'A',target:'192.0.2.1',ttl:300}}});
 if(!denied.isError||JSON.parse(denied.content[0].text).code!=='writes_disabled')throw new Error('Write policy failed');
 await client.close();
-console.log(JSON.stringify({tools:tools.tools.length,catalogue:1514,write_rejection:true}));
+console.log(JSON.stringify({tools:tools.tools.length,catalogue:1620,write_rejection:true}));
 """.replace("CLIENT_TOKEN",json.dumps(client))
         result=json.loads(run(["docker","exec",name,"node","--input-type=module","-e",script],"SDK protocol check"))
         run(["docker","kill","--signal","KILL",name],"Disposable process crash")

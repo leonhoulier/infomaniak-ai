@@ -113,7 +113,13 @@ export async function handleWriteApi(
                 ? 410
                 : code === "request_too_large"
                   ? 413
-                  : ["access_denied", "writes_disabled", "operation_denied"].includes(code)
+                  : [
+                        "access_denied",
+                        "writes_disabled",
+                        "operation_denied",
+                        "inspection_required",
+                        "ownership_changed",
+                      ].includes(code)
                     ? 403
                     : [
                           "approval_required",
@@ -128,7 +134,10 @@ export async function handleWriteApi(
       error: code,
       message:
         error instanceof PluginError &&
-        (code.startsWith("documentation_") || code === "invalid_documentation_url")
+        (code.startsWith("documentation_") ||
+          code === "invalid_documentation_url" ||
+          code === "inspection_required" ||
+          code === "ownership_changed")
           ? error.message
           : code === "approval_required"
             ? "Review this exact plan through the independent human approval page first."

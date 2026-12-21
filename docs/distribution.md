@@ -1,6 +1,6 @@
 # Plugin distribution and discovery
 
-Release 0.3.8 adds task-focused onboarding, English/French guides and privacy-preserving setup and activity counts. Source, plugin ZIPs and checksums use the existing release path, linked from
+Release 0.4.0 adds read-only DNS, website and storage checks, v2 mailbox aliases and dual MCP support. Source, plugin ZIPs and checksums use the existing release path, linked from
 [/plugins](https://infomaniak-mcp.com/plugins). Repository installation and public
 downloads remain separate from directory review and approval.
 
@@ -25,8 +25,8 @@ Build the submission ZIP with:
 node scripts/package-plugin.mjs
 ```
 
-The two archives in `artifacts/` are `infomaniak-plugin-portable-0.3.8.zip` and
-`infomaniak-plugin-openai-0.3.8.zip`. The portable one targets compatible plugin
+The two archives in `artifacts/` are `infomaniak-plugin-portable-0.4.0.zip` and
+`infomaniak-plugin-openai-0.4.0.zip`. The portable one targets compatible plugin
 hosts; the OpenAI variant adds the documented OAuth/DCR submission declaration.
 OpenAI documents an MCP-entry vendor extension that the current strict portable
 MCP schema rejects. Keep that addition confined to the OpenAI variant; validate
@@ -46,13 +46,13 @@ a listing in a public directory.
 
 ## Publication routes
 
-| Surface                  | Prepared input                                                    | Next external step                                                                                                                                       |
-| ------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MCP Registry             | `registry/server.json`; hosted Streamable HTTP, no npm package    | Published and verified active at 0.3.8 on 19 November 2026; update from a released/deployed tag                                                          |
-| Claude                   | Hosted plugin ZIP and repository marketplace                      | Test a clean native plugin install, publish the marketplace files, then submit through the developer directory portal                                    |
-| ChatGPT and Codex        | OpenAI submission ZIP with OAuth/DCR configuration and onboarding | Verify publisher identity, upload with MCP included, verify domain, connect a dedicated review account, resolve scans, submit and publish after approval |
-| Cursor                   | Portable plugin in a public Git repository                        | Test a clean native installation and OAuth flow, then submit the repository for manual marketplace review                                                |
-| Grok and other MCP hosts | Existing HTTPS endpoint and client-specific guide                 | Qualify the supported client/API; do not imply a plugin marketplace listing without a verified route                                                     |
+| Surface                  | Prepared input                                                    | Next external step                                                                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MCP Registry             | `registry/server.json`; hosted Streamable HTTP, no npm package    | [Latest published version](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/latest); update from a released/deployed tag |
+| Claude                   | Hosted plugin ZIP and repository marketplace                      | Test a clean native plugin install, publish the marketplace files, then submit through the developer directory portal                                                         |
+| ChatGPT and Codex        | OpenAI submission ZIP with OAuth/DCR configuration and onboarding | Verify publisher identity, upload with MCP included, verify domain, connect a dedicated review account, resolve scans, submit and publish after approval                      |
+| Cursor                   | Portable plugin in a public Git repository                        | Test a clean native installation and OAuth flow, then submit the repository for manual marketplace review                                                                     |
+| Grok and other MCP hosts | Existing HTTPS endpoint and client-specific guide                 | Qualify the supported client/API; do not imply a plugin marketplace listing without a verified route                                                                          |
 
 OpenAI's current public directory is shared by ChatGPT and Codex. A custom MCP
 connection, a local marketplace entry, a portal draft, approval and publication

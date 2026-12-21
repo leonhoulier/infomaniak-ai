@@ -8,28 +8,31 @@ enables a route.
 
 ## Catalogue baseline
 
-On 20 October 2026, the public
+On 21 December 2026, the public
 [developer portal navigation](https://developer.infomaniak.com/docs/api) contained
-1,514 unique method/path pairs across 15 product groups, excluding entries or
+1,620 unique method/path pairs across 18 product groups, excluding entries or
 ancestor groups marked `staff`. Counts include versions and deprecated entries;
 they describe navigation metadata, not independently tested capabilities.
 
 | Public catalogue group | Unique method/path pairs |
 | ---------------------- | ------------------------ |
-| AI Tools               | 19                       |
-| Core Resources         | 71                       |
-| Domain & Zone          | 34                       |
+| AI Services            | 17                       |
+| Core Resources         | 75                       |
+| Domain & Zone          | 41                       |
 | Etickets               | 12                       |
-| Mail Services          | 125                      |
-| Newsletter             | 77                       |
-| Public Cloud           | 75                       |
-| Streaming radio        | 195                      |
+| Hosting                | 5                        |
+| Mail Services          | 144                      |
+| Media Conversion       | 40                       |
+| Newsletter             | 78                       |
+| Public Cloud           | 86                       |
+| Streaming radio        | 196                      |
 | Streaming video        | 99                       |
 | Swiss Backup           | 18                       |
+| Tools                  | 5                        |
 | Url shortener          | 7                        |
-| VOD                    | 420                      |
+| VOD                    | 430                      |
 | kChat                  | 173                      |
-| kDrive                 | 187                      |
+| kDrive                 | 192                      |
 | kMeet                  | 2                        |
 
 This snapshot is not the denominator for every Infomaniak service. Separately

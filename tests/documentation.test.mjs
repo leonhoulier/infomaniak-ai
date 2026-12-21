@@ -82,7 +82,8 @@ test("live help search uses official results in order and sends only public quer
   assert.deepEqual(r.results, [
     { title: "Create an address", url: ARTICLE, summary: "Choose Mail Service." },
   ]);
-  const url = new URL(calls[0].url);
+  assert.equal(r.search_method, "html");
+  const url = new URL(calls[1].url);
   assert.equal(url.origin, "https://www.infomaniak.com");
   assert.equal(url.searchParams.get("q"), "create email");
   assert.deepEqual([...url.searchParams.keys()], ["q"]);
@@ -94,7 +95,7 @@ test("live help search uses official results in order and sends only public quer
     "a".repeat(40),
   ])
     await assert.rejects(docs.search({ query }));
-  assert.equal(calls.length, 1, "private queries must be rejected before the transport");
+  assert.equal(calls.length, 2, "private queries must be rejected before the transport");
 });
 
 test("API search fetches live navigation and ranks locally; reading exposes reference schemas, not an executor", async () => {

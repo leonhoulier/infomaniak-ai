@@ -129,7 +129,12 @@ test("hosted resource and deployment branches count once and respect GPC/DNT", a
     const before = events.length;
     const r = await client.callTool({ name, arguments: args });
     assert.equal(Boolean(r.isError), failed, JSON.stringify(r));
-    assert.deepEqual(events.slice(before), [[failed ? "tool_failed" : "tool_completed", name]]);
+    assert.deepEqual(events.slice(before), [
+      ...(name === "infomaniak_read"
+        ? [["read_outcome", undefined, { operation: args.operation, outcome: "other" }]]
+        : []),
+      [failed ? "tool_failed" : "tool_completed", name],
+    ]);
     return r.structuredContent;
   };
   await call("infomaniak_status", {});

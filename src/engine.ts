@@ -10,6 +10,8 @@ import {
   canonical,
   fingerprint,
   inputSchema,
+  legacyAliasState,
+  legacyAliasInput,
   requireOperation,
   type Args,
   type Operation,
@@ -33,6 +35,12 @@ const legacyReadbacks = z
       readFileSync(new URL("../data/legacy-operation-revisions.json", import.meta.url), "utf8"),
     ),
   ).operations;
+// Zod 4 / v1 paths deployed before alias API v2. No revision exception
+// applies to planning, approval, execution, or to a different operation.
+const v1Aliases: Record<string, string> = {
+  "mail.alias.add": "1:c8fa901d214afe3af4fb68bb846d3f8d29c9189e07ca3e314e3e04603cb94478",
+  "mail.alias.delete": "1:57600ebc3f9559665ee0d8458eb6464535d8fc93243cc92505690713aed20767",
+};
 function planHash(
   p: Pick<Plan, "id" | "principal" | "operation" | "revision" | "args" | "change" | "expires_at">,
 ): string {
@@ -129,9 +137,15 @@ export class Engine {
     readback = false,
   ): { plan: Plan; op: Operation; args: Args } {
     const plan = this.journal.get(id, this.principal.id);
-    const op = this.operation(plan.operation),
-      args = this.arguments(op, plan.args, true);
+    let op = this.operation(plan.operation);
     const legacy = legacyReadbacks[op.id];
+    const oldAlias =
+      readback &&
+      ["pending", "unknown"].includes(plan.state) &&
+      Object.hasOwn(v1Aliases, op.id) &&
+      (legacy?.revision === plan.revision || v1Aliases[op.id] === plan.revision);
+    if (oldAlias) op = { ...op, inspect: legacyAliasState, input: legacyAliasInput };
+    const args = this.arguments(op, plan.args, true);
     const knownLegacyReadback =
       readback &&
       ["pending", "unknown"].includes(plan.state) &&
@@ -142,7 +156,7 @@ export class Engine {
     if (
       plan.hash !== planHash(plan) ||
       (hash !== undefined && plan.hash !== hash) ||
-      (plan.revision !== revision(op) && !knownLegacyReadback)
+      (plan.revision !== revision(op) && !knownLegacyReadback && !oldAlias)
     )
       throw new PluginError(
         "plan_mismatch",

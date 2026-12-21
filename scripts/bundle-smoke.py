@@ -32,7 +32,7 @@ transport.stderr?.on('data',()=>{});
 await client.connect(transport);
 const tools=await client.listTools();
 const status=await client.callTool({name:'infomaniak_status',arguments:{}});
-if(tools.tools.length!==6||status.structuredContent.writes_enabled!==false||status.structuredContent.catalogue.operations!==1514)throw new Error('Installed bundle has unexpected capabilities');
+if(tools.tools.length!==6||status.structuredContent.writes_enabled!==false||status.structuredContent.catalogue.operations!==1620)throw new Error('Installed bundle has unexpected capabilities');
 await client.close();
 const init=spawnSync('/tmp/clean/node_modules/.bin/infomaniak-ai-admin',['init','--directory','/tmp/private-policy','--account','10'],{env,encoding:'utf8'});
 if(init.status!==0)throw new Error('Installed administrator entrypoint failed');
@@ -44,7 +44,7 @@ const scopedTools=await scoped.listTools();
 const scopedStatus=await scoped.callTool({name:'infomaniak_status',arguments:{}});
 if(scopedTools.tools.length!==10||scopedStatus.structuredContent.writes_enabled!==false)throw new Error('Installed scoped runtime has unexpected capabilities');
 await scoped.close();
-console.log(JSON.stringify({passed:true,clean_install:true,node:process.version,tools:tools.tools.length,scoped_tools:scopedTools.tools.length,cli_entrypoints:true,setup_preview:true,catalogue:1514,writes:false}));
+console.log(JSON.stringify({passed:true,clean_install:true,node:process.version,tools:tools.tools.length,scoped_tools:scopedTools.tools.length,cli_entrypoints:true,setup_preview:true,catalogue:1620,writes:false}));
 """
 # This test installs executables under /tmp; Docker otherwise mounts it noexec.
 # The production runtime keeps its normal non-executable scratch mount.

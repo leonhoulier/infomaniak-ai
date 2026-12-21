@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Published and deployed release tag
         required: true
-        default: v0.3.8
+        default: v0.4.0
         type: string
 permissions:
   contents: read

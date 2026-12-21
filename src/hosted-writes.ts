@@ -14,6 +14,7 @@ import {
   txtData,
   dnsTargetValue,
 } from "./registry.js";
+import { visibleResources } from "./hosted-health.js";
 import { ApiError, list, object, type Api } from "./provider.js";
 import { DNS_SCOPE, MAIL_SCOPE, verifyMailbox } from "./hosted-resources.js";
 
@@ -343,7 +344,7 @@ export class HostedWrites {
         input_schema: { ...schema, properties },
         notes: [
           ...(op.notes ?? []),
-          "Only consented resources in this account. Every write needs independent browser approval.",
+          "Only consented resources in this account. Confirm each change in a supported client or in the browser.",
         ],
         live_verified: false,
       };
@@ -356,7 +357,7 @@ export class HostedWrites {
       mode: grant.resources ? "hosted-resources" : "hosted-scoped-dns-beta",
       available_writes: descriptors.filter((d) => d.write).map((d) => d.operation),
       available_resource_reads: descriptors.filter((d) => !d.write).map((d) => d.operation),
-      resources: grant.resources ?? null,
+      resources: visibleResources(grant),
       ...(grant.writeZone
         ? {
             write_scope: WRITE_SCOPE,
@@ -486,10 +487,16 @@ export class HostedWrites {
             return result;
           }
           const mail =
-            /^\/1\/mail_hostings\/([0-9]+)\/mailboxes\/([^/]+)(?:\/(aliases|forwarding_addresses)(?:\/[^/]+)?)?$/.exec(
+            /^\/[12]\/mail_hostings\/([0-9]+)\/mailboxes\/([^/]+)(?:\/(aliases|forwarding_addresses)(?:\/[^/]+)?)?$/.exec(
               path,
             );
           if (mail) {
+            if (
+              path.startsWith("/2/")
+                ? mail[3] !== "aliases"
+                : mail[3] === "aliases" && method !== "GET"
+            )
+              throw invalid();
             const mailbox =
               grant.scopes?.includes(MAIL_SCOPE) &&
               grant.resources?.mailboxes.find(

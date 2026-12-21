@@ -22,7 +22,10 @@ See [privacy](https://infomaniak-mcp.com/privacy).
 Once connected, read `accounts.list`, then `products.list` for the account
 returned by this hosted connection. Use observations, not sample identifiers.
 Explain the available services and effective permissions in plain language.
-Read and write are offered during setup; the user can choose read-only.
+For inventory choose **List services**. For read-only DNS, website or S3 checks,
+choose **Inspect a domain** and select the resources in the browser. The client
+must request `infomaniak:read` and `infomaniak:read:health`. Use **Prepare changes**
+only for resources the user wants to manage.
 Never treat setup consent as approval for a specific write.
 
 Suggest one relevant next task using the user's observed services: inspect DNS,

@@ -1,3 +1,4 @@
+import { ClientMetadata } from "./hosted-client-metadata.js";
 import { randomUUID } from "node:crypto";
 import type { Response } from "express";
 import type {
@@ -21,13 +22,20 @@ import {
 } from "@modelcontextprotocol/sdk/server/auth/errors.js";
 import { HostedStore, opaque, fingerprint } from "./hosted-store.js";
 import { PluginError } from "./errors.js";
-import { DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE, type ResourceConsent } from "./hosted-resources.js";
+import {
+  HEALTH_SCOPE,
+  DNS_SCOPE,
+  MAIL_SCOPE,
+  DEPLOY_SCOPE,
+  type ResourceConsent,
+} from "./hosted-resources.js";
 
 export const SCOPE = "infomaniak:read";
 export const WRITE_SCOPE = "infomaniak:write:disposable-dns";
 const DAY = 86_400_000;
 export interface Grant {
   activated: boolean;
+  analyticsDisabled?: true;
   scopes?: string[];
   writeZone?: string;
   resources?: ResourceConsent;
@@ -48,6 +56,7 @@ interface Code extends Credential {
   redirect: string;
 }
 export interface Pending {
+  analyticsDisabled?: true;
   scopes?: string[];
   client: string;
   redirect: string;
@@ -72,6 +81,7 @@ export class HostedOAuth implements OAuthServerProvider {
     readonly origin: URL,
     readonly writesEnabled = false,
     readonly resourceWrites = false,
+    metadata = new ClientMetadata(),
   ) {
     const boundOrigin = store.get<string>("meta", "hosted-origin");
     if (boundOrigin && boundOrigin !== origin.href)
@@ -104,6 +114,7 @@ export class HostedOAuth implements OAuthServerProvider {
     for (const { value } of store.list<OAuthClientInformationFull>("client")) retainClient(value);
     this.clientsStore = {
       getClient: (id) => {
+        if (id.startsWith("https://")) return metadata.get(id);
         const client = store.get<OAuthClientInformationFull>("client", id);
         return client ? retainClient(client) : undefined;
       },
@@ -179,7 +190,13 @@ export class HostedOAuth implements OAuthServerProvider {
             .split(/\s+/)
             .filter((scope) => this.supportedScopes.includes(scope))
         : this.defaultScopes;
-    if (scopes.some((scope) => !this.supportedScopes.includes(scope)))
+    if (
+      scopes.some(
+        (scope) =>
+          !this.supportedScopes.includes(scope) ||
+          (!!client.scope && !client.scope.split(/\s+/).includes(scope)),
+      )
+    )
       throw new InvalidScopeError("Requested scope is unavailable.");
     if (!/^[A-Za-z0-9_-]{43}$/.test(params.codeChallenge) || (params.state?.length ?? 0) > 1024)
       throw new InvalidRequestError("Invalid PKCE challenge or state.");
@@ -187,10 +204,12 @@ export class HostedOAuth implements OAuthServerProvider {
     if (this.store.list("pending").length >= 1000)
       throw new InvalidRequestError("Please try connecting later.");
     if (
-      scopes.some((s) => [WRITE_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s)) &&
+      scopes.some((s) =>
+        [WRITE_SCOPE, HEALTH_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s),
+      ) &&
       !scopes.includes(SCOPE)
     )
-      throw new InvalidScopeError("Disposable DNS access requires the read scope too.");
+      throw new InvalidScopeError("Resource permissions also require the account read scope.");
     // Concurrent client sign-ins keep their own CSRF and transaction values
     // while sharing a browser binding, so a second tab cannot invalidate one.
     const candidates = (res.req?.headers.cookie ?? "")
@@ -202,6 +221,9 @@ export class HostedOAuth implements OAuthServerProvider {
       browser = existing && /^[A-Za-z0-9_-]{43}$/.test(existing) ? existing : opaque(),
       csrf = opaque();
     const pending: Pending = {
+      ...(res.req?.headers.dnt === "1" || res.req?.headers["sec-gpc"] === "1"
+        ? { analyticsDisabled: true as const }
+        : {}),
       scopes: [...new Set(scopes)],
       client: client.client_id,
       redirect: params.redirectUri,
@@ -223,12 +245,16 @@ export class HostedOAuth implements OAuthServerProvider {
   }
   get supportedScopes(): string[] {
     return this.writesEnabled
-      ? [SCOPE, WRITE_SCOPE, ...(this.resourceWrites ? [DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE] : [])]
+      ? [
+          SCOPE,
+          WRITE_SCOPE,
+          ...(this.resourceWrites ? [HEALTH_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE] : []),
+        ]
       : [SCOPE];
   }
   get defaultScopes(): string[] {
     return this.writesEnabled && this.resourceWrites
-      ? [SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE]
+      ? [SCOPE, HEALTH_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE]
       : this.supportedScopes;
   }
   get cookieName(): string {
@@ -249,6 +275,7 @@ export class HostedOAuth implements OAuthServerProvider {
       throw new InvalidScopeError("A new write consent is required.");
     const scopes = [SCOPE, ...(writeZone ? [WRITE_SCOPE] : [])];
     for (const [scope, selected] of [
+      [HEALTH_SCOPE, resources?.health],
       [DNS_SCOPE, resources?.zones.length],
       [MAIL_SCOPE, resources?.mailboxes.length],
       [DEPLOY_SCOPE, resources?.deploymentEnrollment || resources?.deployments?.length],
@@ -279,6 +306,7 @@ export class HostedOAuth implements OAuthServerProvider {
         grant,
         {
           activated: false,
+          ...(pending.analyticsDisabled ? { analyticsDisabled: true as const } : {}),
           scopes,
           ...(writeZone ? { writeZone } : {}),
           ...(resources ? { resources } : {}),
@@ -393,6 +421,7 @@ export class HostedOAuth implements OAuthServerProvider {
         grant.scopes = [...new Set(scopes)];
         if (!scopes.includes(WRITE_SCOPE)) delete grant.writeZone;
         if (grant.resources) {
+          if (!scopes.includes(HEALTH_SCOPE)) delete grant.resources.health;
           if (!scopes.includes(DNS_SCOPE)) grant.resources.zones = [];
           if (!scopes.includes(MAIL_SCOPE)) grant.resources.mailboxes = [];
           if (!scopes.includes(DEPLOY_SCOPE)) {

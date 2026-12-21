@@ -34,7 +34,10 @@ deploy a service or connect a native AI app.
 2. Choose OAuth. The app opens the service's private connection page.
 3. Enter an Infomaniak API token in that page's password field. It never goes
    into chat, a URL, a command argument or the AI app's connection settings.
-4. Choose the account, name the domains and existing mailboxes to manage, and allow selected access. Leave resource changes off for read-only discovery.
+4. Choose the account. **List services** allows inventory. **Inspect a domain**
+   adds checks for named domains, Web Hosting sites or S3 buckets without write tools.
+   **Prepare changes** allows plans for the domains and mailboxes you name or
+   apps you separately pair. Review and allow the selected access.
 5. Return to the AI app and ask, “Show my Infomaniak services.”
 6. For a change, inspect the exact preview, then confirm in the client’s own dialog.
    Browser review remains the fallback for clients without form elicitation or
@@ -46,8 +49,10 @@ their token's account access is verified through Infomaniak. The operator does
 not add customer account IDs, create principals or supply a shared provider token.
 An AI workspace may still require its own administrator to enable custom apps.
 
-The consent page displays the requesting client and its callback host. The client
-name is not verified branding; users should check the return destination. OAuth
+The consent page shows the return destination. Check that you started the request
+and recognise the destination. A dynamically registered client supplies its own
+unverified name. A client metadata document identifies published callbacks.
+It cannot verify which local application is running. OAuth
 is between the AI app and this service. It is not Infomaniak OAuth or an
 Infomaniak Manager sign-in: the current flow uses the customer's API token.
 
@@ -251,16 +256,12 @@ marketplace listing. Official references:
 [Grok connectors](https://docs.x.ai/grok/connectors),
 [MCP authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization).
 
-## New-connection defaults, 28 October
+## New connections
 
-New client registrations and unscoped authorisation requests offer the supported
-read/write flow. DNS writes are checked in the consent form; the customer must
-still choose an account, enter a verified domain and allow access. Uncheck DNS
-writes to connect read-only without a domain. Explicit client read-only scopes and
-existing read-only grants are preserved. Each mutation still needs a separate
-browser review. The current scope covers the disposable TXT name only. Operators
-can disable the feature with `INFOMANIAK_HOSTED_DISPOSABLE_DNS_WRITES=false`
-(or `INFOMANIAK_AI_DISPOSABLE_DNS_WRITES=false` in Compose).
+New clients can request inventory, read-only checks, and resource management.
+An explicit inventory scope stays inventory only. To change the resources or
+access level, reconnect. Customers can remove access in the consenting browser.
+The earlier disposable TXT scope remains separate for legacy test clients.
 
 ## Native write confirmation
 
@@ -294,3 +295,31 @@ rollout drafts](growth.md) for event meanings, limits and operator/reviewer
 exclusions. Set `INFOMANIAK_ANALYTICS_EXCLUDED_ACCOUNTS` in the private deployment
 environment; both hosted Compose variants pass it through. GPC/DNT suppress
 request events and weekly markers, including anonymous operator page visits.
+
+## Protocol compatibility
+
+One hosted `/mcp` URL serves the 2025-11-25 and 2026-07-28 protocols.
+The newer transport uses per-request negotiation with private discovery
+and tool-list cache hints. Clients without the newer revision can continue
+to initialize and use their existing sessions. Local stdio stays independent.
+
+- Existing dynamic registration works. The service also accepts reviewed
+  client metadata URLs for Claude, Claude Code, ChatGPT, Codex and VS Code.
+  The server fetches only those HTTPS documents, without cookies, credentials
+  or redirects. A name or callback mismatch prevents sign-in. Public client
+  authorization uses S256 PKCE. No private-key JWT exchange is advertised.
+- An exact write requires an independent confirmation. A modern client can
+  handle `input_required` in a form, then return its opaque state and decision.
+  The state is single use and bound to the connection, plan and hash for up
+  to five minutes. Cancelling leaves the provider unchanged. A lost interaction
+  or restart requires checking the plan before requesting a fresh confirmation.
+  A browser review cannot approve a plan while a native decision is pending.
+- Clients negotiating the experimental Skills extension can read the bundled
+  Infomaniak instructions. Clients negotiating Tasks can follow an approved
+  VPS job for 24 hours. Cancellation is only possible while queued. A matching
+  signed outcome and health readback are required to report success. The
+  operation journal remains authoritative if task tracking is unavailable.
+  The service has no arbitrary webhook delivery or shell executor.
+
+See the [protocol changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+and [authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization).

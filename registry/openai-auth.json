@@ -6,6 +6,7 @@
   "baseScopes": ["infomaniak:read"],
   "defaultScopes": [
     "infomaniak:read",
+    "infomaniak:read:health",
     "infomaniak:write:dns",
     "infomaniak:write:mail",
     "infomaniak:deploy"

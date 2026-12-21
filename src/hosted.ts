@@ -3,7 +3,19 @@ import { createHash } from "node:crypto";
 import express, { type Request, type Response, type NextFunction } from "express";
 import { createServer, type Server } from "node:http";
 import { z } from "zod";
+import { ClientMetadata, METADATA_CLIENTS } from "./hosted-client-metadata.js";
+import { handleModern } from "./hosted-modern.js";
 import { HostedMcp } from "./hosted-mcp.js";
+import { resourceFields, type Selection } from "./hosted-consent.js";
+import {
+  auditEligible,
+  visibleResources,
+  healthDescriptors,
+  healthFor,
+  inspectHealth,
+  verifyHealth,
+  AUDITS,
+} from "./hosted-health.js";
 import { NativeApproval } from "./native-approval.js";
 import { writeTarget } from "./write-preview.js";
 import { isAbsolute } from "node:path";
@@ -43,6 +55,9 @@ import { mountDownloads } from "./hosted-downloads.js";
 import { mountOperations } from "./hosted-operations.js";
 import type { Plan } from "./journal.js";
 import {
+  HEALTH_SCOPE,
+  accountProducts,
+  domainName,
   DNS_SCOPE,
   MAIL_SCOPE,
   DEPLOY_SCOPE,
@@ -61,6 +76,7 @@ export interface HostedOptions {
   origin: URL;
   store: HostedStore;
   api?: (token: string) => Api;
+  clientMetadata?: ClientMetadata;
   allowLoopback?: boolean;
   previewMode?: "demo" | "live";
   analytics?: HostedAnalytics | undefined;
@@ -138,7 +154,13 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         : undefined;
   const page = (title: string, body: string) => documentPage(title, body, previewNotice);
   const { store, origin } = options,
-    oauth = new HostedOAuth(store, origin, options.disposableDnsWrites, options.resourceWrites),
+    oauth = new HostedOAuth(
+      store,
+      origin,
+      options.disposableDnsWrites,
+      options.resourceWrites,
+      options.clientMetadata,
+    ),
     app = express(),
     queue = new RequestQueue();
   const api =
@@ -164,6 +186,70 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
   const nativeApproval = writes ? new NativeApproval(writes.journal) : undefined;
   const canWrite = (grant: Grant) =>
     Boolean(writes?.hasAccess(grant) || deployments?.hasAccess(grant));
+  function grantedDescriptors(grant: Grant) {
+    const audits = healthDescriptors(grant);
+    return [
+      ...audits,
+      ...(writes?.hasAccess(grant) ? writes.descriptors(grant) : []).filter(
+        (d) => !audits.some((a) => a.operation === d.operation),
+      ),
+      ...(deployments?.descriptors(grant) ?? []),
+    ];
+  }
+  function availableReads(grant: Grant) {
+    return [
+      "accounts.list",
+      "products.list",
+      "resources.resolve",
+      ...grantedDescriptors(grant)
+        .filter((d) => !d.write)
+        .map((d) => d.operation),
+    ];
+  }
+  function healthRead(id: string, grant: Grant, args: unknown, signal?: AbortSignal) {
+    const operation = object(args).operation;
+    if (!AUDITS.some((op) => operation === op)) return;
+    if (
+      operation === "dns.audit" &&
+      grant.scopes?.includes(DNS_SCOPE) &&
+      grant.resources?.zones.length
+    ) {
+      const zone = object(object(args).arguments ?? {}).zone;
+      if (grant.resources.zones.includes(String(zone))) return;
+    }
+    const guard = () => {
+      const live = store.get<Grant>("grant", id);
+      if (
+        !live?.activated ||
+        live.token !== grant.token ||
+        live.account !== grant.account ||
+        JSON.stringify(healthFor(live)) !== JSON.stringify(healthFor(grant)) ||
+        signal?.aborted
+      )
+        throw new PluginError(
+          "access_denied",
+          "The health check ended or access changed. Check this connection before continuing.",
+        );
+    };
+    const transport =
+      options.api?.(grant.token) ??
+      new PublicApi(grant.token, queue, createReadOnlyFetch(fetch), guard);
+    return inspectHealth(
+      grant,
+      {
+        request: async (method, path) => {
+          if (method !== "GET")
+            throw new PluginError("access_denied", "Health checks are read-only.");
+          guard();
+          const data = await transport.request("GET", path, undefined, signal);
+          guard();
+          return data;
+        },
+      },
+      args,
+      store.now(),
+    );
+  }
   const isDeployment = (id: string, args: unknown) => {
     const input = object(args);
     if (typeof input.operation === "string") return input.operation.startsWith("deployment.");
@@ -255,6 +341,7 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
       detail?: Detail;
       once?: { subject: string; expires: number };
       active?: string;
+      audited?: string;
     } = {},
   ) => {
     try {
@@ -267,6 +354,7 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
       else if (context.detail) analytics.record(event, tool, context.detail);
       else analytics.record(event, tool);
       if (context.active) analytics.active?.(context.active);
+      if (context.audited) analytics.audited?.(context.audited);
     } catch {
       /* Analytics never changes a response. */
     }
@@ -391,9 +479,41 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
   app.get("/.well-known/oauth-authorization-server", (_req, res) => {
     res.set("access-control-allow-origin", "*").json({
       ...createOAuthMetadata(authOptions),
+      client_id_metadata_document_supported: true,
       authorization_response_iss_parameter_supported: true,
       revocation_endpoint_auth_methods_supported: ["none", "client_secret_post"],
     });
+  });
+  // Only a successful first code exchange opens a 24h window. Refreshes,
+  // abandoned consents and pre-existing connections cannot inflate the cohort.
+  app.post("/token", (req, res, next) => {
+    const metrics = options.analytics;
+    if (
+      metrics?.eligible &&
+      req.body?.grant_type === "authorization_code" &&
+      typeof req.body.code === "string" &&
+      req.headers.dnt !== "1" &&
+      req.headers["sec-gpc"] !== "1"
+    ) {
+      const ref = store.get<{ grant: string }>("code", fingerprint(req.body.code));
+      if (ref)
+        res.once("finish", () => {
+          try {
+            if (res.statusCode !== 200) return;
+            const grant = store.get<Grant>("grant", ref.grant);
+            if (
+              grant?.activated &&
+              !grant.analyticsDisabled &&
+              auditEligible(grant) &&
+              !metrics.excludes?.([grant.account])
+            )
+              metrics.eligible?.(ref.grant);
+          } catch {
+            /* Observability cannot change a token exchange. */
+          }
+        });
+    }
+    next();
   });
   app.use(mcpAuthRouter(authOptions));
 
@@ -404,6 +524,10 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         "connection_expired",
         "This connection page expired. Start again from your AI app.",
       );
+    if (!p.analyticsDisabled && (req.headers.dnt === "1" || req.headers["sec-gpc"] === "1")) {
+      p.analyticsDisabled = true;
+      store.replaceValue("pending", fingerprint(id), p);
+    }
     return p;
   }
   function csrf(req: Request, value: string): void {
@@ -414,14 +538,15 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
     )
       throw new PluginError("invalid_consent", "Open the connection page and try again.");
   }
-  function connectPage(id: string, p: Pending, message = ""): string {
+  function connectPage(id: string, p: Pending, message = "", selection?: Selection): string {
     const client = store.get<{ client_name?: string }>("client", p.client);
-    const label = client?.client_name ?? "Your AI app",
+    const known = METADATA_CLIENTS.get(p.client);
+    const label = known?.name ?? client?.client_name ?? "Your AI app",
       host = new URL(p.redirect).host;
     const fields = `<input type="hidden" name="request" value="${e(id)}"><input type="hidden" name="csrf" value="${e(p.csrf)}">`;
     return page(
       "Connect your Infomaniak account",
-      `<h1>Your services.<br>In ${e(label)}.</h1><p class="lead">${writes && p.scopes?.some((s) => [WRITE_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s)) ? "Connect your account and choose the resources your AI can manage." : "Authorise account and product discovery."} Your token stays out of the conversation.</p><section class="panel"><small>Requested by ${e(label)} · return address <strong>${e(host)}</strong>. This name is supplied by the app; check that you recognize the destination.</small>${message ? `<p class="error" role="alert">${e(message)}</p>` : ""}${p.accounts ? `<form method="post" action="/connect/finish">${fields}<label for="account">Which account would you like to share?</label><select id="account" name="account" required><option value="">Choose an account</option>${p.accounts.map((a) => `<option value="${a.id}">${e(a.name)} · ${a.id}</option>`).join("")}</select><p class="notice">This connection can list this account and its products. It cannot read email messages. ${writes && p.scopes?.some((s) => [WRITE_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s)) ? "Choose managed resources or read-only access below. Each change needs its own review." : "This connection is read-only."} Your Infomaniak token is encrypted on this service and is never sent to ${e(label)}.</p>${writes && options.resourceWrites && (p.scopes?.includes(DNS_SCOPE) || p.scopes?.includes(MAIL_SCOPE) || p.scopes?.includes(DEPLOY_SCOPE)) ? `<fieldset class="write-consent"><legend>Resources your AI can manage</legend><label><input type="checkbox" name="enable_resources" value="yes" checked>Allow changes to the resources below</label>${p.scopes?.includes(DNS_SCOPE) ? '<label for="dns-zones">Domains for DNS management</label><input id="dns-zones" name="dns_zones" placeholder="example.com, another.example" maxlength="5200" autocomplete="off"><small>Create, edit and delete records in these domains. One domain per line or separated by commas.</small>' : ""}${p.scopes?.includes(MAIL_SCOPE) ? '<label for="mailboxes">Existing mailbox addresses</label><input id="mailboxes" name="mailbox_addresses" placeholder="support@example.com" maxlength="5200" autocomplete="off"><small>Manage aliases and forwarding for these mailboxes. This does not grant message access.</small>' : ""}${p.scopes?.includes(DEPLOY_SCOPE) ? '<label><input type="checkbox" name="deployment_enrollment" value="yes" checked>Allow deployment on runners I pair and approve in this browser</label><small>No server access exists until you pair your own runner and review its app permissions.</small>' : ""}<small>Only resources verified in the selected account are granted. Every change needs review. Uncheck to connect read-only.</small></fieldset>` : ""}${writes && p.scopes?.includes(WRITE_SCOPE) && !(options.resourceWrites && p.scopes?.some((s) => [DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s))) ? `<fieldset class="write-consent"><legend>DNS write access</legend><label><input type="checkbox" name="enable_dns_test" value="yes" checked>Enable DNS writes (recommended)</label><label for="test-zone">Domain in the account above</label><input id="test-zone" name="test_zone" type="text" placeholder="example.com" maxlength="253" autocomplete="off"><small>Current beta: TXT records at ${TEST_NAME} in the domain above. Every change requires a separate review in this browser. Uncheck Enable DNS writes for read-only access; no domain is then needed.</small></fieldset>` : ""}<button name="decision" value="allow">Allow selected access</button><button class="secondary" name="decision" value="cancel" formnovalidate>Cancel</button></form>` : `<form method="post" action="/connect/token">${fields}<label for="provider-token">Infomaniak API token</label><input id="provider-token" name="provider_token" type="password" required minlength="20" maxlength="8192" autocomplete="off" spellcheck="false" autocapitalize="none"><p><a href="https://www.infomaniak.com/en/support/faq/2582/add-and-manage-infomaniak-api-tokens" target="_blank" rel="noreferrer noopener">Create an API token in Infomaniak</a></p><small>Use the accounts scope and only the product permissions you need. This service stores the token encrypted; its operator can decrypt it for API requests.</small><button>Find my accounts</button></form>`}</section>`,
+      `<h1>Your services.<br>In ${known ? e(known.name) : "your AI app"}.</h1><p class="lead">${writes && p.scopes?.some((s) => [WRITE_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s)) ? "Connect your account and choose the resources your AI can manage." : p.scopes?.includes(HEALTH_SCOPE) ? "Choose an account and the resources you want to inspect." : "Authorise account and product discovery."} Your token stays out of the conversation.</p><section class="panel"><small>Return address <strong>${e(host)}</strong>. ${known ? "The callback matches the client document published by " + e(new URL(p.client).hostname) + "." : "The app calls itself " + e(label) + ". This name is unverified."} Only continue if you started this connection and recognise the destination.</small>${message ? `<p class="error" role="alert">${e(message)}</p>` : ""}${p.accounts ? `<form method="post" action="/connect/finish">${fields}<label for="account">Which account would you like to share?</label><select id="account" name="account" required><option value="">Choose an account</option>${p.accounts.map((a) => `<option value="${a.id}"${a.id === selection?.account ? " selected" : ""}>${e(a.name)} · ${a.id}</option>`).join("")}</select><p class="notice">Your AI can list this account and its products. Email messages stay private. ${writes && p.scopes?.some((s) => [WRITE_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s)) ? "Choose read-only checks or review each change separately." : "This connection is read-only."} Your Infomaniak token is encrypted on this service and is never sent to ${e(label)}.</p>${writes && options.resourceWrites ? resourceFields(p.scopes ?? [], selection) : ""}${writes && p.scopes?.includes(WRITE_SCOPE) && !(options.resourceWrites && p.scopes?.some((s) => [HEALTH_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s))) ? `<fieldset class="write-consent"><legend>DNS write access</legend><label><input type="checkbox" name="enable_dns_test" value="yes" checked>Enable DNS writes (recommended)</label><label for="test-zone">Domain in the account above</label><input id="test-zone" name="test_zone" type="text" placeholder="example.com" maxlength="253" autocomplete="off"><small>Current beta: TXT records at ${TEST_NAME} in the domain above. Every change requires a separate review in this browser. Uncheck Enable DNS writes for read-only access; no domain is then needed.</small></fieldset>` : ""}<button name="decision" value="allow">Allow selected access</button><button class="secondary" name="decision" value="cancel" formnovalidate>Cancel</button></form>` : `<form method="post" action="/connect/token">${fields}<label for="provider-token">Infomaniak API token</label><input id="provider-token" name="provider_token" type="password" required minlength="20" maxlength="8192" autocomplete="off" spellcheck="false" autocapitalize="none"><p><a href="https://www.infomaniak.com/en/support/faq/2582/add-and-manage-infomaniak-api-tokens" target="_blank" rel="noreferrer noopener">Create an API token in Infomaniak</a></p><small>Use the accounts scope and only the product permissions you need. This service stores the token encrypted; its operator can decrypt it for API requests.</small><button>Find my accounts</button></form>`}</section>`,
     );
   }
   // Chromium checks form-action across redirects. Permit only the registered
@@ -430,7 +555,7 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
     if (p.accounts)
       res.set(
         "content-security-policy",
-        "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self' " +
+        "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self' " +
           new URL(p.redirect).origin +
           "; frame-ancestors 'none'; base-uri 'none'",
       );
@@ -438,7 +563,7 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
   app.get("/connect", (req, res) => {
     const id = typeof req.query.request === "string" ? req.query.request : "";
     const p = pending(req, id);
-    if (!p.accounts)
+    if (!p.accounts && !p.analyticsDisabled)
       count(req, "connection_started", undefined, { once: { subject: id, expires: p.expires } });
     consentPolicy(res, p);
     res.type("html").send(connectPage(id, p));
@@ -487,16 +612,18 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
       live.accounts = accounts;
       live.csrf = opaque();
       store.put("pending", fingerprint(id), live, Math.min(p.expires, now + 5 * 60_000));
-      count(req, "setup_token_accepted", undefined, {
-        accounts: accounts.map((a) => a.id),
-        once: { subject: id, expires: p.expires },
-      });
+      if (!live.analyticsDisabled)
+        count(req, "setup_token_accepted", undefined, {
+          accounts: accounts.map((a) => a.id),
+          once: { subject: id, expires: p.expires },
+        });
       consentPolicy(res, live);
       res.type("html").send(connectPage(id, live));
     } catch {
-      count(req, "setup_token_rejected", undefined, {
-        once: { subject: id, expires: p.expires },
-      });
+      if (!p.analyticsDisabled)
+        count(req, "setup_token_rejected", undefined, {
+          once: { subject: id, expires: p.expires },
+        });
       res
         .status(400)
         .type("html")
@@ -514,6 +641,45 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
       p = pending(req, id);
     csrf(req, p.csrf);
     consentPolicy(res, p);
+    if (param(req, "decision") === "domains") {
+      const account = Number(param(req, "account"));
+      if (
+        !p.token ||
+        !p.accounts?.some((a) => a.id === account) ||
+        !p.scopes?.includes(HEALTH_SCOPE)
+      )
+        throw new PluginError("access_denied", "Choose an account that permits health checks.");
+      const products = await accountProducts(api(p.token), account);
+      const domains = products
+        .filter((row) => row.service_name === "domain")
+        .flatMap((row) => {
+          try {
+            return [domainName(String(row.customer_name))];
+          } catch {
+            return [];
+          }
+        })
+        .sort();
+      if (pending(req, id).csrf !== p.csrf)
+        throw new PluginError("connection_expired", "Start a new connection.");
+      const values = Object.fromEntries(
+        ["audit_zones", "audit_sites", "audit_buckets", "dns_zones", "mailbox_addresses"].map(
+          (key) => [key, param(req, key)],
+        ),
+      );
+      res.type("html").send(
+        connectPage(id, p, "", {
+          account,
+          domains,
+          values,
+          manage:
+            param(req, "enable_resources") === "yes" &&
+            p.scopes.some((s) => [DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE].includes(s)),
+          enrol: param(req, "deployment_enrollment") === "yes",
+        }),
+      );
+      return;
+    }
     if (param(req, "decision") !== "allow") {
       store.delete("pending", fingerprint(id));
       const callback = new URL(p.redirect);
@@ -526,9 +692,12 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
     const account = Number(param(req, "account"));
     if (!p.accounts?.some((a) => a.id === account))
       throw new PluginError("account_required", "Choose an account shown on this page.");
+    const mode = param(req, "enable_resources");
+    if (!["", "list", "inspect", "yes"].includes(mode) || Array.isArray(req.body.enable_resources))
+      throw new PluginError("invalid_consent", "Choose one access level.");
     let writeZone: string | undefined;
     if (param(req, "enable_dns_test") === "yes") {
-      if (!writes || !p.scopes?.includes(WRITE_SCOPE) || !p.token)
+      if (mode || !writes || !p.scopes?.includes(WRITE_SCOPE) || !p.token)
         throw new PluginError(
           "access_denied",
           "This connection did not request the disposable DNS scope.",
@@ -546,11 +715,23 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         throw new PluginError("connection_expired", "Start a new connection.");
     }
     let resources: ResourceConsent | undefined;
-    if (param(req, "enable_resources") === "yes") {
+    if (mode === "inspect" || mode === "yes") {
       if (!writes || !options.resourceWrites || !p.token)
         throw new PluginError("access_denied", "Resource writes are unavailable.");
-      const zones = resourceWords(param(req, "dns_zones")),
-        addresses = resourceWords(param(req, "mailbox_addresses"));
+      const manage = mode === "yes";
+      const zones = manage ? resourceWords(param(req, "dns_zones")) : [],
+        addresses = manage ? resourceWords(param(req, "mailbox_addresses")) : [];
+      const inspections = {
+        zones: resourceWords(
+          [param(req, "audit_domain"), param(req, "audit_zones")].join(","),
+        ).filter((s) => !zones.some((z) => domainName(s) === domainName(z))),
+        sites: resourceWords(param(req, "audit_sites")),
+        buckets: resourceWords(param(req, "audit_buckets")),
+      };
+      const inspecting =
+        inspections.zones.length + inspections.sites.length + inspections.buckets.length;
+      if (inspecting && !p.scopes?.includes(HEALTH_SCOPE))
+        throw new PluginError("access_denied", "The client did not request health checks.");
       if (
         (zones.length && !p.scopes?.includes(DNS_SCOPE)) ||
         (addresses.length && !p.scopes?.includes(MAIL_SCOPE))
@@ -559,13 +740,22 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
           "access_denied",
           "This client did not request the selected resource access.",
         );
-      if (!zones.length && !addresses.length && param(req, "deployment_enrollment") !== "yes")
+      if (
+        !inspecting &&
+        !zones.length &&
+        !addresses.length &&
+        (!manage || param(req, "deployment_enrollment") !== "yes")
+      )
         throw new PluginError(
           "invalid_input",
-          "Enter domains or mailboxes, or uncheck changes to connect read-only.",
+          "Enter a resource to inspect or manage, or choose List services.",
         );
-      resources = await verifyResources(api(p.token), account, zones, addresses);
-      if (param(req, "deployment_enrollment") === "yes") {
+      resources =
+        zones.length || addresses.length
+          ? await verifyResources(api(p.token), account, zones, addresses)
+          : { zones: [], mailboxes: [] };
+      if (inspecting) resources.health = await verifyHealth(api(p.token), account, inspections);
+      if (manage && param(req, "deployment_enrollment") === "yes") {
         if (!p.scopes?.includes(DEPLOY_SCOPE))
           throw new PluginError("access_denied", "This client did not request deployment access.");
         resources.deploymentEnrollment = true;
@@ -586,11 +776,25 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         store.now() + 30 * 86_400_000,
       );
     }
+    if (pending(req, id).analyticsDisabled) p.analyticsDisabled = true;
     const callback = oauth.complete(id, p, account, owner, writeZone, resources);
-    count(req, "connection_approved", undefined, {
-      accounts: [account],
-      detail: { access: resources ? "resources" : writeZone ? "disposable_dns" : "read_only" },
-    });
+    if (!p.analyticsDisabled)
+      count(req, "connection_approved", undefined, {
+        accounts: [account],
+        detail: {
+          access:
+            resources?.health &&
+            !resources.zones.length &&
+            !resources.mailboxes.length &&
+            !resources.deploymentEnrollment
+              ? "inspection"
+              : resources
+                ? "resources"
+                : writeZone
+                  ? "disposable_dns"
+                  : "read_only",
+        },
+      });
     res.cookie(oauth.manageCookie, browser, {
       httpOnly: true,
       secure: origin.protocol === "https:",
@@ -628,7 +832,7 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
       .send(
         page(
           "Your connections",
-          `<h1>Your connections.</h1><p><a href="/operations">Operations and change history</a></p><p class="lead">Connections authorized in this browser. Disconnecting immediately stops new requests and removes the live stored token. A provider request already in progress may finish.</p>${grants.length ? grants.map(({ id, value }) => `<section class="panel"><p class="account">Account ${value.account}</p><p>${e(store.get<{ client_name?: string }>("client", value.client)?.client_name ?? "AI app")} · ${value.resources ? e(value.resources.zones.length + " domains · " + value.resources.mailboxes.length + " mailboxes") : value.writeZone ? "disposable TXT API on " + e(value.writeZone) : "read-only"} · expires ${e(new Date(value.expires).toISOString().slice(0, 10))}</p><form action="/connections/revoke" method="post"><input type="hidden" name="csrf" value="${e(browser!.csrf)}"><input type="hidden" name="connection" value="${e(id)}"><a href="/connections/${e(id)}/access">Review permissions</a><br><button>Disconnect and delete token</button></form></section>`).join("") : '<section class="panel"><p>No active connections are available in this browser. To connect, start from your AI app. To stop a connection from another device, revoke its Infomaniak token or contact the operator.</p><a href="/">Connection instructions</a></section>'}`,
+          `<h1>Your connections.</h1><p><a href="/operations">Operations and change history</a></p><p class="lead">Connections authorized in this browser. Disconnecting immediately stops new requests and removes the live stored token. A provider request already in progress may finish.</p>${grants.length ? grants.map(({ id, value }) => `<section class="panel"><p class="account">Account ${value.account}</p><p>${e(METADATA_CLIENTS.get(value.client)?.name ?? store.get<{ client_name?: string }>("client", value.client)?.client_name ?? "AI app")} · ${value.resources ? e(value.resources.zones.length + " managed domains · " + value.resources.mailboxes.length + " mailboxes" + (value.resources.health ? " · " + (value.resources.health.zones.length + value.resources.health.sites.length + value.resources.health.buckets.length) + " inspected resources" : "")) : value.writeZone ? "disposable TXT API on " + e(value.writeZone) : "read-only"} · expires ${e(new Date(value.expires).toISOString().slice(0, 10))}</p><form action="/connections/revoke" method="post"><input type="hidden" name="csrf" value="${e(browser!.csrf)}"><input type="hidden" name="connection" value="${e(id)}"><a href="/connections/${e(id)}/access">Review permissions</a><br><button>Disconnect and delete token</button></form></section>`).join("") : '<section class="panel"><p>No active connections are available in this browser. To connect, start from your AI app. To stop a connection from another device, revoke its Infomaniak token or contact the operator.</p><a href="/">Connection instructions</a></section>'}`,
         ),
       );
   });
@@ -643,7 +847,8 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
     if (!grant || grant.owner !== owner)
       throw new PluginError("access_denied", "This connection is not available in this browser.");
     oauth.disconnect(id);
-    count(req, "connection_disconnected", undefined, { accounts: [grant.account] });
+    if (!grant.analyticsDisabled)
+      count(req, "connection_disconnected", undefined, { accounts: [grant.account] });
     res.redirect(303, "/connections");
   });
   if (writes) {
@@ -754,22 +959,13 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
                   : writes?.hasAccess(grant)
                     ? writes.principal(id, grant).writes
                     : "disabled",
-                available_reads: [
-                  "accounts.list",
-                  "products.list",
-                  "resources.resolve",
-                  ...[
-                    ...(writes?.hasAccess(grant) ? writes.descriptors(grant) : []),
-                    ...(deployments?.descriptors(grant) ?? []),
-                  ]
-                    .filter((d) => !d.write)
-                    .map((d) => d.operation),
-                ],
+                health_checks: healthDescriptors(grant),
+                available_reads: availableReads(grant),
                 available_writes: [
                   ...(writes?.hasAccess(grant) ? writes.descriptors(grant) : []),
                   ...(deployments?.descriptors(grant) ?? []),
                 ].filter((d) => d.write),
-                resources: grant.resources ?? null,
+                resources: visibleResources(grant),
                 ...(grant.writeZone
                   ? { zone: grant.writeZone, source: TEST_NAME, type: "TXT" }
                   : {}),
@@ -777,17 +973,21 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
             if (name !== "infomaniak_status" && deployments && isDeployment(id, args))
               return deployments.dispatch(id, grant, name, args);
             if (name === "infomaniak_read") {
-              const discovery = await Discovery.create(grant.token, api(grant.token), [
-                grant.account,
-              ]);
-              if (
-                writes?.hasAccess(grant) &&
-                object(args).operation !== "accounts.list" &&
-                object(args).operation !== "products.list" &&
-                object(args).operation !== "resources.resolve"
-              )
-                return writes.dispatch(id, grant, name, args);
-              return discovery.dispatch(name, args);
+              return measuredRead(id, grant, args, req.headers, async () => {
+                const health = healthRead(id, grant, args);
+                if (health) return health;
+                const discovery = await Discovery.create(grant.token, api(grant.token), [
+                  grant.account,
+                ]);
+                if (
+                  writes?.hasAccess(grant) &&
+                  object(args).operation !== "accounts.list" &&
+                  object(args).operation !== "products.list" &&
+                  object(args).operation !== "resources.resolve"
+                )
+                  return writes.dispatch(id, grant, name, args);
+                return discovery.dispatch(name, args);
+              });
             }
             if (!permitted)
               throw new PluginError(
@@ -826,7 +1026,7 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         res.vary("Origin");
         res.set(
           "access-control-allow-headers",
-          "Authorization, Content-Type, MCP-Protocol-Version, Mcp-Session-Id",
+          "Authorization, Content-Type, MCP-Protocol-Version, Mcp-Session-Id, MCP-Method, MCP-Name",
         );
         res.set("access-control-allow-methods", "POST, DELETE, OPTIONS");
       }
@@ -844,6 +1044,59 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
     }),
   );
   const mcp = new HostedMcp((id) => Boolean(store.get<Grant>("grant", id)?.activated), store.now);
+  async function measuredRead(
+    id: string,
+    grant: Grant,
+    args: unknown,
+    headers: ToolInteraction["headers"],
+    read: () => Promise<Record<string, unknown>>,
+  ) {
+    if (grant.analyticsDisabled) return read();
+    let outcome = "other";
+    try {
+      const data = await read();
+      outcome = "completed";
+      return data;
+    } catch (error) {
+      const code =
+        error instanceof PluginError
+          ? error.code
+          : error instanceof z.ZodError
+            ? "invalid_input"
+            : "other";
+      if (
+        ["inspection_required", "operation_denied", "access_denied", "writes_disabled"].includes(
+          code,
+        )
+      )
+        outcome = "permission";
+      else if (["invalid_input", "account_required"].includes(code)) outcome = "invalid_input";
+      else if (["ownership_changed", "resource_not_found"].includes(code)) outcome = "ownership";
+      else if (["provider_error", "unknown_outcome"].includes(code)) outcome = "upstream";
+      else if (
+        [
+          "invalid_response",
+          "incomplete_response",
+          "response_too_large",
+          "inventory_limit",
+        ].includes(code)
+      )
+        outcome = "incomplete";
+      throw error;
+    } finally {
+      const raw = (args as { operation?: unknown } | null)?.operation;
+      const operation = typeof raw === "string" ? raw : "other";
+      const accounts = [grant.account];
+      count({ headers }, "read_outcome", undefined, { accounts, detail: { operation, outcome } });
+      if (outcome === "completed" && AUDITS.some((op) => op === operation))
+        count({ headers }, "first_audit_completed", undefined, {
+          accounts,
+          detail: { operation },
+          once: { subject: id, expires: grant.expires },
+          audited: id,
+        });
+    }
+  }
   /** Count first activation and final write outcomes from returned results only. */
   function observeTool(
     id: string,
@@ -878,7 +1131,11 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         once,
       });
   }
-  function connectionProtocol(id: string, initialGrant: Grant, sessionSignal?: AbortSignal) {
+  function connectionOptions(
+    id: string,
+    initialGrant: Grant,
+    sessionSignal?: AbortSignal,
+  ): Parameters<typeof createProtocol> {
     const run = async (
       name: string,
       args: unknown,
@@ -888,7 +1145,12 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
       let grant = store.get<Grant>("grant", id);
       if (!grant?.activated)
         throw new PluginError("access_denied", "This connection was disconnected.");
-      if (name === "infomaniak_execute" && interaction.confirmWrite && nativeApproval) {
+      if (name === "infomaniak_read") {
+        const health = healthRead(id, grant, args, signal);
+        if (health) return health;
+      }
+      const confirm = interaction.confirmWrite ?? interaction.resumeWrite;
+      if (name === "infomaniak_execute" && confirm && nativeApproval) {
         const input = z
           .object({ plan_id: z.string().uuid(), plan_hash: z.string().regex(/^[a-f0-9]{64}$/) })
           .strict()
@@ -907,7 +1169,7 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         };
         const plan = await nativeApproval.confirm(
           review,
-          interaction.confirmWrite,
+          confirm,
           signal,
           new URL("/write-reviews/" + input.plan_id, origin).href,
         );
@@ -933,8 +1195,9 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
           ...(name === "infomaniak_plan"
             ? {
                 approval_url: new URL("/write-reviews/" + (result.plan as Plan).id, origin).href,
-                approval_method: interaction.confirmWrite ? "client" : "browser",
-                next_step: interaction.confirmWrite
+                available_reads: availableReads(grant),
+                approval_method: confirm ? "client" : "browser",
+                next_step: confirm
                   ? "Call infomaniak_execute with this exact plan id and hash. The client will ask the user to confirm before execution."
                   : "Open approval_url in the consenting browser before execution.",
               }
@@ -956,8 +1219,9 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
           ...(name === "infomaniak_plan"
             ? {
                 approval_url: new URL("/write-reviews/" + (result.plan as Plan).id, origin).href,
-                approval_method: interaction.confirmWrite ? "client" : "browser",
-                next_step: interaction.confirmWrite
+                available_reads: availableReads(grant),
+                approval_method: confirm ? "client" : "browser",
+                next_step: confirm
                   ? "Call infomaniak_execute with this exact plan id and hash. The client will ask the user to confirm before execution."
                   : "Open approval_url in the consenting browser before execution.",
               }
@@ -987,13 +1251,10 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
           );
         throw error;
       }
-      if (name === "infomaniak_search" && canWrite(grant)) {
+      if (name === "infomaniak_search" && (canWrite(grant) || healthFor(grant))) {
         const input = object(args),
           query = String(input.query ?? "").toLowerCase();
-        const descriptors = [
-          ...(writes?.hasAccess(grant) ? writes.descriptors(grant) : []),
-          ...(deployments?.descriptors(grant) ?? []),
-        ].filter((d) =>
+        const descriptors = grantedDescriptors(grant).filter((d) =>
           query
             .split(/\s+/)
             .some((word) =>
@@ -1020,8 +1281,18 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
                   available_deployments: deployments?.descriptors(grant) ?? [],
                 }
               : {}),
+            ...(healthFor(grant)
+              ? {
+                  health_checks: healthDescriptors(grant),
+                  mode: canWrite(grant) ? "hosted-resources" : "hosted-inspection",
+                  resources: visibleResources(grant),
+                  first_prompt:
+                    "Check the selected resources and explain what needs attention. Leave everything unchanged.",
+                }
+              : {}),
             hosted: true,
-            approval_method: interaction.confirmWrite ? "client" : "browser",
+            available_reads: availableReads(grant),
+            approval_method: confirm ? "client" : "browser",
             writes_enabled: canWrite(grant),
             account_id: grant.account,
             ...(deployments?.hasAccess(grant)
@@ -1029,21 +1300,31 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
                   next_step:
                     "Inspect a paired app with deployment.app.get, then prepare deployment.release for a pinned commit. Follow the plan confirmation instructions before execution.",
                 }
-              : !writes?.hasAccess(grant)
+              : healthFor(grant)
                 ? {
-                    next_step: grant.scopes?.includes(DEPLOY_SCOPE)
-                      ? "Open runner_setup_url in the consenting browser to pair your customer-owned deployment runner."
-                      : "This connection can inspect its account and products. Connect again to grant named DNS or mailbox resources.",
+                    next_step:
+                      "Use infomaniak_read with an operation and exact arguments from health_checks. A separate named write permission and approval are required to make changes.",
                   }
-                : {}),
+                : !writes?.hasAccess(grant)
+                  ? {
+                      next_step: grant.scopes?.includes(DEPLOY_SCOPE)
+                        ? "Open runner_setup_url in the consenting browser to pair your customer-owned deployment runner."
+                        : "This connection can list services. Reconnect and choose Inspect a domain to run read-only health checks.",
+                    }
+                  : {}),
           }
         : result;
     };
-    return createProtocol(
+    return [
       async (name, args, signal, interaction) => {
-        const result = await run(name, args, signal, interaction);
+        const invoke = () => run(name, args, signal, interaction);
+        const result =
+          name === "infomaniak_read"
+            ? await measuredRead(id, initialGrant, args, interaction.headers, invoke)
+            : await invoke();
         try {
-          observeTool(id, initialGrant, name, args, result, interaction.headers);
+          if (!initialGrant.analyticsDisabled)
+            observeTool(id, initialGrant, name, args, result, interaction.headers);
         } catch {
           /* Telemetry never changes a tool result. */
         }
@@ -1055,11 +1336,12 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
       sessionSignal,
       () => reserveWork(id),
       (name, failed, headers) =>
+        !initialGrant.analyticsDisabled &&
         count({ headers }, failed ? "tool_failed" : "tool_completed", name, {
           accounts: [initialGrant.account],
           ...(failed ? {} : { active: id }),
         }),
-    );
+    ];
   }
   const handleMcp = async (req: Request, res: Response) => {
     const id = req.auth?.extra?.grant;
@@ -1088,8 +1370,13 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         writeZone: grant.writeZone,
       }),
     );
+    if (
+      req.method === "POST" &&
+      (await handleModern(req, res, connectionOptions(id, grant), id, store, writes?.journal))
+    )
+      return;
     await mcp.handle(req, res, id, permissions, grant.account, (signal) =>
-      connectionProtocol(id, grant, signal),
+      createProtocol(...connectionOptions(id, grant, signal)),
     );
   };
   app.post("/mcp", handleMcp);

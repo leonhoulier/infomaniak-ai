@@ -1,0 +1,249 @@
+{
+  "catalogue_id": "api.951c70f697bbaeeabcb6",
+  "source": "https://developer.infomaniak.com/docs/api/get/2/faqs",
+  "operation": {
+    "method": "get",
+    "uri": "get/2/faqs",
+    "path": "https://api.infomaniak.com/2/faqs",
+    "meta": {
+      "tags": ["Faqs"],
+      "summary": "Search published faqs",
+      "description": "Search the published faqs matching a free-text query",
+      "operationId": "ToolsSearchPublishedFaqsV2",
+      "parameters": [
+        {
+          "description": "Free-text search query",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "q",
+            "type": "string"
+          },
+          "name": "q",
+          "in": "query"
+        },
+        {
+          "description": "Search language (fr|en|de|it|es), defaults to en",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "lang",
+            "enum": ["de", "en", "es", "fr", "it"],
+            "type": "string"
+          },
+          "name": "lang",
+          "in": "query"
+        },
+        {
+          "description": "Faqs page number, defaults to 1",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "page",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": "page",
+          "in": "query"
+        },
+        {
+          "description": "Faqs per page count (1-100), defaults to 20",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "per_page",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": "per_page",
+          "in": "query"
+        },
+        {
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "query",
+            "type": "string"
+          },
+          "name": "query",
+          "in": "query"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "enum": ["success", "error", "asynchronous"],
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "title": "Faq",
+                          "x-ref": "Faq",
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "title": "Unique identifier",
+                              "type": "integer",
+                              "description": "Unique identifier of the resource `Faq`",
+                              "required": true
+                            },
+                            "title": {
+                              "title": "title",
+                              "type": "string",
+                              "required": true
+                            },
+                            "slug": {
+                              "title": "slug",
+                              "type": "string",
+                              "required": true
+                            },
+                            "content": {
+                              "title": "content",
+                              "type": "string",
+                              "required": true
+                            },
+                            "content_text": {
+                              "title": "content_text",
+                              "type": "string",
+                              "required": true
+                            },
+                            "hint": {
+                              "title": "hint",
+                              "type": "string",
+                              "description": "Display hint, eg Disclaimer / Warning",
+                              "nullable": true,
+                              "required": true
+                            },
+                            "updated_at": {
+                              "title": "updated_at",
+                              "type": "string",
+                              "description": "Timestamp `Faq` has been updated",
+                              "required": true
+                            },
+                            "service_ids": {
+                              "title": "service_ids",
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "title": "service_ids",
+                                "description": "Linked service IDs"
+                              },
+                              "description": "Linked service IDs",
+                              "required": true
+                            },
+                            "is_published": {
+                              "title": "is_published",
+                              "type": "boolean",
+                              "description": "Whether the faq is published",
+                              "x-conditional": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "x-version": 2,
+      "x-category": "Tools",
+      "x-subCategory": "Faqs",
+      "x-visible": true,
+      "x-badges": [],
+      "queryParameters": [
+        {
+          "description": "Free-text search query",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "q",
+            "type": "string"
+          },
+          "name": "q",
+          "in": "query"
+        },
+        {
+          "description": "Search language (fr|en|de|it|es), defaults to en",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "lang",
+            "enum": ["de", "en", "es", "fr", "it"],
+            "type": "string"
+          },
+          "name": "lang",
+          "in": "query"
+        },
+        {
+          "description": "Faqs page number, defaults to 1",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "page",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": "page",
+          "in": "query"
+        },
+        {
+          "description": "Faqs per page count (1-100), defaults to 20",
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "per_page",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": "per_page",
+          "in": "query"
+        },
+        {
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "query",
+            "type": "string"
+          },
+          "name": "query",
+          "in": "query"
+        }
+      ],
+      "pathParameters": [],
+      "headerParameters": [],
+      "x-codeSamples": [
+        {
+          "lang": "Curl",
+          "label": "Curl",
+          "source": "curl -G \\\n -H \"Authorization: Bearer YOUR-TOKEN-HERE\" \\\n -H \"Content-Type: application/json\" \\\n'https://api.infomaniak.com/2/faqs'\n"
+        }
+      ],
+      "x-is-beta": false,
+      "x-is-public-cloud": false
+    }
+  }
+}

@@ -21,6 +21,7 @@ RUN npm ci --omit=dev --ignore-scripts
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/release-assets ./release-assets
 COPY --chown=node:node data ./data
+COPY --chown=node:node skills ./skills
 RUN install -d -o node -g node -m 0700 /var/lib/infomaniak-ai
 USER node
 EXPOSE 8787

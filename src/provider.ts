@@ -93,6 +93,63 @@ export class PublicApi implements Api {
     const url = new URL(path, "https://api.infomaniak.com");
     if (url.origin !== "https://api.infomaniak.com" || url.username || url.password)
       throw new PluginError("transport_denied", "Unexpected API origin.");
+    // Only reviewed list routes can advance a page. Never follow a provider URL.
+    const paged =
+      method === "GET" &&
+      (/^\/2\/mail_hostings\/\d+\/mailboxes\/[^/]+\/aliases$/.test(url.pathname) ||
+        url.pathname === "/1/web_hostings/sites" ||
+        url.pathname === "/1/public_clouds" ||
+        url.pathname === "/1/public_clouds/s3aas" ||
+        /^\/1\/public_clouds\/\d+\/projects(?:\/\d+\/s3aas)?$/.test(url.pathname));
+    if (!paged) return this.page(url, method, body, signal);
+    const rows: unknown[] = [];
+    let pages: number | undefined, total: number | undefined;
+    const incomplete = () =>
+      new PluginError(
+        "incomplete_response",
+        "The list is incomplete or changed while loading. Check the resource before trying again.",
+      );
+    for (let page = 1; page <= 10; page++) {
+      if (page > 1) url.searchParams.set("page", String(page));
+      const envelope = object(await this.page(new URL(url), method, body, signal, true));
+      const data = list(envelope.data);
+      const n = envelope.pages ?? 1,
+        count = envelope.total ?? data.length;
+      if (
+        typeof n !== "number" ||
+        typeof count !== "number" ||
+        !Number.isSafeInteger(n) ||
+        !Number.isSafeInteger(count) ||
+        n < 0 ||
+        n > 10 ||
+        count < 0 ||
+        count > 1000 ||
+        (!n && count !== 0) ||
+        (envelope.page ?? 1) !== page ||
+        (pages !== undefined && (pages !== n || total !== count)) ||
+        (n > 1 && (envelope.total === undefined || envelope.page === undefined || !data.length)) ||
+        (envelope.has_more === true && page >= n) ||
+        envelope.pagination !== undefined
+      )
+        throw incomplete();
+      pages = n;
+      total = count;
+      rows.push(...data);
+      if (rows.length > count) throw incomplete();
+      if (page >= n) {
+        if (rows.length !== count) throw incomplete();
+        return rows;
+      }
+    }
+    throw incomplete();
+  }
+  private async page(
+    url: URL,
+    method: "GET" | "POST" | "PUT" | "DELETE",
+    body: Record<string, unknown> | undefined,
+    signal: AbortSignal | undefined,
+    paged = false,
+  ): Promise<unknown> {
     return this.queue.run(async () => {
       if (signal?.aborted) throw new ApiError(false);
       try {
@@ -156,6 +213,7 @@ export class PublicApi implements Api {
         if (object.result === "error" || object.status === "error" || object.success === false)
           throw new ApiError(method !== "GET");
         if (object.result === "success" || Object.hasOwn(object, "data")) {
+          if (paged) return object;
           if (
             object.has_more === true ||
             // Infomaniak's own pagination envelope: { page, pages, items_per_page, total }.

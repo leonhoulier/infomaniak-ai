@@ -49,7 +49,10 @@ export class FixtureApi {
           },
         ];
       if (path.includes("/records")) return clone(this.records);
-      if (path.endsWith("/aliases")) return clone(this.aliases);
+      if (path.endsWith("/aliases"))
+        return path.startsWith("/2/")
+          ? this.aliases.aliases.map((address) => ({ address, status: "enabled" }))
+          : clone(this.aliases);
       if (path.endsWith("/forwarding_addresses")) return clone(this.forwarding);
       if (path.split("?")[0].endsWith("/mailboxes"))
         return [

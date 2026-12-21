@@ -33,7 +33,7 @@ try {
   await client.connect(transport);
   const tools=(await client.listTools()).tools;
   const status=(await client.callTool({name:'infomaniak_status',arguments:{}})).structuredContent;
-  if(tools.length!==6||status.writes_enabled!==false||status.catalogue.operations!==1514)throw new Error('Unexpected desktop capabilities');
+  if(tools.length!==6||status.writes_enabled!==false||status.catalogue.operations!==1620)throw new Error('Unexpected desktop capabilities');
   if(!/never ask for tokens in chat/i.test(client.getInstructions()))throw new Error('Missing onboarding instructions');
   console.log(JSON.stringify({passed:true,node:process.version,bundled_dependencies:true,offline:true,tools:6,writes:false,native_ui_tested:false}));
 } finally {await client.close();}

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "infomaniak",
-  "version": "0.3.8",
-  "description": "Manage Infomaniak DNS, mail settings and VPS apps. Find current official guides for Manager tasks. Independent and unofficial.",
+  "version": "0.4.0",
+  "description": "Check Infomaniak DNS, websites and S3 backups. Manage mail, DNS and VPS apps with approval. Independent and open source.",
   "author": {
     "name": "Léon Houlier",
     "url": "https://leonhoulier.com"
@@ -17,7 +17,7 @@
       "interface": {
         "displayName": "Infomaniak Tools",
         "shortDescription": "DNS, mail and VPS from chat",
-        "longDescription": "Connect your own Infomaniak account through private browser consent. Inspect services, manage consented DNS and mailbox settings, deploy pinned commits through your own VPS runner, and retrieve current official documentation. Each supported write has an exact preview and confirmation in your client, with browser review as the fallback. This open-source service is independent and unofficial. Client compatibility and tested workflows are listed on our website.",
+        "longDescription": "Connect your own Infomaniak account through private browser consent. Check email routing before a website move. Review SSL expiry, app updates and S3 backup protection. Manage selected DNS and mailbox settings, deploy pinned commits through your own VPS runner and find current official guides. Each supported write has an exact preview and confirmation in your client, with browser review as the fallback. This open-source service is independent and unofficial. Client compatibility and tested workflows are listed on our website.",
         "developerName": "Léon Houlier",
         "category": "Developer Tools",
         "capabilities": ["Read", "Write"],
@@ -25,8 +25,8 @@
         "privacyPolicyURL": "https://infomaniak-mcp.com/privacy",
         "defaultPrompt": [
           "Show my Infomaniak services and what this connection can manage.",
-          "Check the DNS and mail authentication records for a domain I choose.",
-          "Find the current official Infomaniak guide for my Manager task."
+          "Can I move my website without breaking email? Check DNS only.",
+          "Which of my websites need attention? Check certificates and app updates."
         ],
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/icon.png",

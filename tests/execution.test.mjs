@@ -33,8 +33,8 @@ test("plan fingerprints are independent of locale and object insertion order", (
 test("full public catalogue is discoverable; metadata cannot authorize execution", async (t) => {
   const f = await fixture(t);
   const catalogue = await loadCatalogue();
-  assert.equal(catalogue.operations.length, 1514);
-  assert.equal(new Set(catalogue.operations.map((r) => r.product)).size, 15);
+  assert.equal(catalogue.operations.length, 1620);
+  assert.equal(new Set(catalogue.operations.map((r) => r.product)).size, 18);
   const search = await f.call("infomaniak_search", { query: "delete", limit: 5 });
   assert(search.operations.some((o) => !o.implemented));
   const entry = catalogue.operations.find((r) => r.product === "VOD" && r.method === "DELETE");
@@ -47,7 +47,7 @@ test("full public catalogue is discoverable; metadata cannot authorize execution
     count += page.operations.length;
     offset = page.next_offset;
   } while (offset !== null);
-  assert.equal(count, 1514);
+  assert.equal(count, 1620);
 });
 test("search returns Infomaniak facts with reviewed operations", async (t) => {
   const f = await fixture(t);

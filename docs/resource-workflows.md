@@ -1,9 +1,32 @@
-# Hosted resource workflows (0.3)
+# Hosted resource workflows (0.4)
 
 One HTTPS service, one approved Infomaniak account per connection. New clients
 request read and write access. The browser consent names the domains and existing
 mailboxes the client can manage. A customer can connect read-only instead.
 Existing connections do not gain permissions during a server upgrade.
+
+## Read-only checks
+
+Request `infomaniak:read` and `infomaniak:read:health`. Choose **Inspect a
+domain**, then **Show domains for this account** or type the exact domain.
+Expand **Check a website or a backup bucket** for site and S3 names. Select
+up to 20 resources. Each check verifies account ownership again. The provider
+token needs read access to the relevant products.
+
+Look up `health_checks` on `infomaniak_status`. Use `infomaniak_read` with an
+operation and its arguments. The equivalent JSON routes are
+`GET /api/v1/capabilities` and `POST /api/v1/reads`.
+
+| Operation       | Required arguments     | What the answer covers                                                                                                                                                       |
+| --------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dns.audit`     | `account_id`, `zone`   | Stored MX, SPF, DKIM and DMARC records and mail dependencies to preserve during a website move. Public DNS, outbound signatures and actual delivery need separate checks.    |
+| `website.audit` | `account_id`           | SSL expiry in the next 30 days, DNS errors, sender SPF and application updates when reported by Web Hosting. Omit `site` for all selected sites. Missing fields are unknown. |
+| `storage.audit` | `account_id`, `bucket` | Public access, versioning, Object Lock, retention and replication settings. Deletions can replicate. Test a restore separately.                                              |
+
+No mailbox contents, object data or storage keys are requested. The hosting
+and storage checks only offer guidance. A DNS change needs a separate named
+write permission and exact plan approval. A connection that only requested
+`infomaniak:read` stays limited to inventory until a new consent.
 
 ## Domains and mail
 
@@ -18,8 +41,11 @@ source/type requires a new record. TTL caches remain after provider readback.
 Recovery prepares a new inverse plan; it never silently restores a previous value.
 
 Mail supports metadata, aliases and forwarding for consented existing mailboxes.
-Message content and passwords are excluded. Infomaniak enables aliases when the
-first alias is added, and disables them when the last is removed. Adding a
+Message content and passwords are excluded. Use a single local part for an
+alias. The v2 list preserves enabled and disabled entries. A duplicate,
+incomplete page or changed status stops execution. Unsent v1 alias plans
+must be recreated. Unresolved v1 mutations retain their original readback
+contract and are never replayed through v2. Adding a
 forwarding recipient enables forwarding; removing the last disables it. Plans
 include these effects. Infomaniak may send alias-change notifications to users.
 

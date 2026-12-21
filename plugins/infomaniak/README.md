@@ -32,17 +32,23 @@ service encrypts it at rest; the operator holds the encryption key. Your AI
 application receives a separate OAuth credential. You can choose read-only.
 
 Start with the [Claude Code DNS audit guide](https://infomaniak-mcp.com/guides/claude-code)
-([en français](https://infomaniak-mcp.com/fr/guides/claude-code)). Approve a domain,
-replace `example.com` and ask:
+([en français](https://infomaniak-mcp.com/fr/guides/claude-code)).
 
-> Use Infomaniak to run a read-only DNS audit of example.com. Explain each SPF,
-> DKIM, DMARC and MX finding in plain language. Do not prepare or make any change.
+Choose **Inspect a domain** during sign-in, then **Show domains for this account**.
+Pick a domain and substitute its name for `example.com` in this question.
 
-The audit only reads. Domain consent also permits change previews, with separate
-confirmation required for every write. Discovery-only access cannot run the audit.
+> Can I move the website at example.com without breaking email? Check its stored
+> DNS, explain the MX, SPF, DKIM and DMARC findings, and tell me what still needs
+> testing. Leave everything unchanged.
+
+**List services** shows inventory only. **Inspect a domain** also checks selected
+Web Hosting sites and S3 buckets without write tools. **Prepare changes** enables
+previews for the resources you name. Each write needs your confirmation.
 
 ## Workflows
 
+- Check website certificates, DNS errors and application updates.
+- Review S3 public access, versioning, replication and Object Lock without opening files.
 - Inspect DNS and mail authentication; prepare exact record changes and check propagation.
 - Inspect mailbox settings; prepare alias and forwarding changes.
 - Deploy pinned commits through a paired VPS runner and recover a retained image.

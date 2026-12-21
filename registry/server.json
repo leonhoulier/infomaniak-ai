@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.leonhoulier/infomaniak-mcp",
   "title": "Infomaniak MCP (unofficial)",
-  "description": "Manage Infomaniak DNS, mail and VPS apps through OAuth, with live official documentation.",
-  "version": "0.3.8",
+  "description": "Check Infomaniak DNS, sites and S3 backups. Manage DNS, mail and VPS apps with approval.",
+  "version": "0.4.0",
   "repository": {
     "url": "https://github.com/leonhoulier/infomaniak-ai",
     "source": "github"

@@ -265,6 +265,7 @@ test("hosted analytics hooks record outcomes without account or credential data"
     { event: "homepage_viewed" },
     { event: "connection_approved" },
     { event: "tool_completed", tool: "infomaniak_status" },
+    { event: "read_outcome" },
     { event: "tool_failed", tool: "infomaniak_read" },
     { event: "connection_disconnected" },
   ]);

@@ -2,7 +2,8 @@ import type { Express, Request } from "express";
 import { z } from "zod";
 import { HostedStore, fingerprint } from "./hosted-store.js";
 import { HostedOAuth, SCOPE, WRITE_SCOPE, type Grant, type Browser } from "./hosted-oauth.js";
-import { DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE } from "./hosted-resources.js";
+import { HEALTH_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE } from "./hosted-resources.js";
+import { healthFor } from "./hosted-health.js";
 import type { HostedWrites } from "./hosted-writes.js";
 import type { Plan } from "./journal.js";
 import { PluginError } from "./errors.js";
@@ -25,6 +26,29 @@ const labels: Record<string, string> = {
   stale: "State changed",
   cancelled: "Cancelled",
 };
+function healthControls(grant: Grant) {
+  const h = healthFor(grant);
+  if (!h) return "";
+  const names = [
+    ...h.zones.map((z) => "DNS · " + z),
+    ...h.sites.map((s) => "Website · " + s.name),
+    ...h.buckets.map((b) => "Bucket · " + b.name),
+  ];
+  return (
+    '<fieldset class="write-consent"><legend>Read-only checks</legend>' +
+    names
+      .map(
+        (n) =>
+          '<label><input type="checkbox" name="checks" value="' +
+          e(n) +
+          '" checked>' +
+          e(n) +
+          "</label>",
+      )
+      .join("") +
+    "</fieldset>"
+  );
+}
 const date = (n: number) => e(new Date(n).toISOString().replace("T", " ").slice(0, 19)) + " UTC";
 export function mountOperations(
   app: Express,
@@ -110,7 +134,7 @@ export function mountOperations(
       .send(
         page(
           "Connection permissions",
-          `<a href="/operations">← Operations</a><h1>Connection access.</h1><p class="lead">Account ${g.account}. Remove access here; connect again from your AI to add resources.</p><form method="post"><input type="hidden" name="csrf" value="${e(browser.csrf)}"><fieldset class="write-consent"><legend>Domains</legend>${(g.resources?.zones ?? []).map((z) => `<label><input type="checkbox" name="zones" value="${e(z)}" checked>${e(z)}</label>`).join("") || "<p>No full-domain DNS access.</p>"}</fieldset><fieldset class="write-consent"><legend>Mailboxes</legend>${(g.resources?.mailboxes ?? []).map((m) => `<label><input type="checkbox" name="mailboxes" value="${m.hosting}:${e(m.name)}" checked>${e(m.address)}</label>`).join("") || "<p>No mailbox administration access.</p>"}</fieldset><fieldset class="write-consent"><legend>Deployment</legend>${(g.resources?.deployments ?? []).map((d) => `<label><input type="checkbox" name="deployments" value="${e(d.runner + ":" + d.app)}" checked>${e(d.app)} · ${e(d.runner)}</label>`).join("") || "<p>No paired apps.</p>"}${g.resources?.deploymentEnrollment ? '<label><input type="checkbox" name="enrollment" value="yes" checked>Allow pairing new runners with a separate review</label>' : ""}</fieldset>${g.writeZone ? `<fieldset class="write-consent"><legend>Legacy test access</legend><label><input type="checkbox" name="legacy" value="yes" checked>Test TXT in ${e(g.writeZone)}</label></fieldset>` : ""}<button>Save allowed resources</button><small>Existing AI credentials immediately lose removed permissions. A provider request already in progress may finish.</small></form>`,
+          `<a href="/operations">← Operations</a><h1>Connection access.</h1><p class="lead">Account ${g.account}. Remove access here; connect again from your AI to add resources.</p><form method="post"><input type="hidden" name="csrf" value="${e(browser.csrf)}">${healthControls(g)}<fieldset class="write-consent"><legend>Domains</legend>${(g.resources?.zones ?? []).map((z) => `<label><input type="checkbox" name="zones" value="${e(z)}" checked>${e(z)}</label>`).join("") || "<p>No full-domain DNS access.</p>"}</fieldset><fieldset class="write-consent"><legend>Mailboxes</legend>${(g.resources?.mailboxes ?? []).map((m) => `<label><input type="checkbox" name="mailboxes" value="${m.hosting}:${e(m.name)}" checked>${e(m.address)}</label>`).join("") || "<p>No mailbox administration access.</p>"}</fieldset><fieldset class="write-consent"><legend>Deployment</legend>${(g.resources?.deployments ?? []).map((d) => `<label><input type="checkbox" name="deployments" value="${e(d.runner + ":" + d.app)}" checked>${e(d.app)} · ${e(d.runner)}</label>`).join("") || "<p>No paired apps.</p>"}${g.resources?.deploymentEnrollment ? '<label><input type="checkbox" name="enrollment" value="yes" checked>Allow pairing new runners with a separate review</label>' : ""}</fieldset>${g.writeZone ? `<fieldset class="write-consent"><legend>Legacy test access</legend><label><input type="checkbox" name="legacy" value="yes" checked>Test TXT in ${e(g.writeZone)}</label></fieldset>` : ""}<button>Save allowed resources</button><small>Existing AI credentials immediately lose removed permissions. A provider request already in progress may finish.</small></form>`,
         ),
       );
   });
@@ -125,7 +149,8 @@ export function mountOperations(
             .array(z.string().max(300))
             .max(20)
             .parse(Array.isArray(v) ? v : [v]);
-    const zones = strings(req.body.zones),
+    const checks = strings(req.body.checks),
+      zones = strings(req.body.zones),
       mailboxes = strings(req.body.mailboxes),
       deployments = strings(req.body.deployments);
     store.atomic(() => {
@@ -144,6 +169,14 @@ export function mountOperations(
       )
         throw new PluginError("access_denied", "This page can only remove existing grants.");
       if (current.resources) {
+        const h = healthFor(current);
+        if (h) {
+          h.zones = h.zones.filter((z) => checks.includes("DNS · " + z));
+          h.sites = h.sites.filter((s) => checks.includes("Website · " + s.name));
+          h.buckets = h.buckets.filter((b) => checks.includes("Bucket · " + b.name));
+          if (!h.zones.length && !h.sites.length && !h.buckets.length)
+            delete current.resources.health;
+        }
         current.resources.zones = zones;
         current.resources.mailboxes = current.resources.mailboxes.filter((m) =>
           mailboxes.includes(m.hosting + ":" + m.name),
@@ -158,6 +191,7 @@ export function mountOperations(
       current.scopes = [
         SCOPE,
         ...(current.writeZone ? [WRITE_SCOPE] : []),
+        ...(healthFor(current) ? [HEALTH_SCOPE] : []),
         ...(zones.length ? [DNS_SCOPE] : []),
         ...(mailboxes.length ? [MAIL_SCOPE] : []),
         ...(current.resources?.deployments?.length || current.resources?.deploymentEnrollment

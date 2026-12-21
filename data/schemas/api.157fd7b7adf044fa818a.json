@@ -1,0 +1,223 @@
+{
+  "catalogue_id": "api.157fd7b7adf044fa818a",
+  "source": "https://developer.infomaniak.com/docs/api/delete/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases/{alias}",
+  "operation": {
+    "method": "delete",
+    "uri": "delete/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases/{alias}",
+    "path": "https://api.infomaniak.com/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases/{alias}",
+    "meta": {
+      "tags": ["Mailboxes > Aliases"],
+      "summary": "Delete mailbox aliases",
+      "description": "Delete an alias for the mailbox specified",
+      "operationId": "Mail/ServicesDeleteMailboxAliasesV2",
+      "parameters": [
+        {
+          "description": "The unique identifier (ID) of the mail hosting to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "integer"
+          },
+          "name": "service_mail",
+          "in": "path"
+        },
+        {
+          "description": "The alias to remove.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "string"
+          },
+          "name": "alias",
+          "in": "path"
+        },
+        {
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "string"
+          },
+          "name": "mailbox",
+          "in": "path"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "enum": ["success", "error", "asynchronous"],
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Forbidden",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 403",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": ["access_denied", "alias_domain_not_allowed"],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>alias_domain_not_allowed</strong>: Alias domain not allowed.</note><note><strong>access_denied</strong>: Triggered the user do not have access to this resource.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Not Found",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 404",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": ["alias_not_found"],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>alias_not_found</strong>: Alias does not exist.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "x-version": 2,
+      "x-category": "Mail Services",
+      "x-subCategory": "Mailboxes > Aliases",
+      "x-visible": true,
+      "x-scopes": ["mail"],
+      "x-badges": [],
+      "x-auth-user": true,
+      "queryParameters": [],
+      "pathParameters": [
+        {
+          "description": "The unique identifier (ID) of the mail hosting to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "integer"
+          },
+          "name": "service_mail",
+          "in": "path"
+        },
+        {
+          "description": "The alias to remove.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "string"
+          },
+          "name": "alias",
+          "in": "path"
+        },
+        {
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "string"
+          },
+          "name": "mailbox",
+          "in": "path"
+        }
+      ],
+      "headerParameters": [],
+      "x-codeSamples": [
+        {
+          "lang": "Curl",
+          "label": "Curl",
+          "source": " curl -X DELETE \\\n -H \"Authorization: Bearer YOUR-TOKEN-HERE\" \\\n -H \"Content-Type: application/json\" \\\n'https://api.infomaniak.com/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases/{alias}'\n"
+        }
+      ],
+      "x-is-beta": false,
+      "x-is-public-cloud": false
+    }
+  }
+}

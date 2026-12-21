@@ -20,7 +20,7 @@ account/product inventory, progressive API discovery and a verified disposable
 TXT write cycle. New client registrations now offer supported writes by default.
 Existing read-only grants remain unchanged. The runtime still limits hosted writes
 to `_infomaniak-ai-test` in one consented domain. It is a foundation, not a general
-Infomaniak control plane. The 1,514 catalogue entries are not executable coverage.
+Infomaniak control plane. The 1,620 catalogue entries are not executable coverage.
 
 ## Ship in this order
 

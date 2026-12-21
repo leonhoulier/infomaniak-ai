@@ -32,10 +32,12 @@ Local AI client                     Remote AI client
               readback / durable outcome journal
 ```
 
-The public catalogue contains 1,514 pinned method/path entries. It is discovery
-data, not an execution manifest. Sixteen selected public schemas retain their
-source URLs. The reviewed registry currently has twelve read and eight write
-handlers. Other entries cannot execute, regardless of model arguments.
+The public catalogue contains 1,620 pinned method/path entries. It is discovery
+data, not an execution manifest. The 25 stored public schemas include the sources for website,
+storage, FAQ and v2 alias requests as well as historical mail routes. The
+reviewed registry has twelve read and eight write handlers. Hosted checks
+project selected website and S3 metadata using separate read-only handlers.
+DNS uses the same audit logic for named inspection and management grants. Other entries cannot execute, regardless of model arguments.
 
 The gateway keeps a small tool interface: status, search, catalogue, read, plan,
 execute, operation status/reconciliation and cancellation. There is no approval

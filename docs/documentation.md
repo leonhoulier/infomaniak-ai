@@ -9,8 +9,12 @@ use their existing OAuth read scope; no additional provider scope is needed.
 { "query": "create email address", "source": "help", "language": "en", "limit": 5 }
 ```
 
-Help search supports `en`, `fr`, `de`, `it`, `es`, `nl` and `pt`. Infomaniak
-receives the public topic query. Never include customer addresses, account IDs,
+Help search supports `en`, `fr`, `de`, `it`, `es`, `nl` and `pt`. For English, French,
+German, Italian and Spanish the first choice is the [published FAQ API](https://developer.infomaniak.com/docs/api/get/2/faqs).
+It supplies titles, localized links and update dates where available. Dutch and
+Portuguese use the HTML search, which also serves as a fallback if the structured
+source fails. The result names the search method. Search and article requests
+send no account token or cookies. Infomaniak receives the public topic query. Never include customer addresses, account IDs,
 credentials or private context. With `source: "api"`, the tool downloads the
 current public developer index and matches terms locally; that index is English.
 This is separate from the bundled operation catalogue and does not make newly

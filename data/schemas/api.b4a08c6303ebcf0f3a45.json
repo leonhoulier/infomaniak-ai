@@ -1,0 +1,411 @@
+{
+  "catalogue_id": "api.b4a08c6303ebcf0f3a45",
+  "source": "https://developer.infomaniak.com/docs/api/post/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
+  "operation": {
+    "method": "post",
+    "uri": "post/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
+    "path": "https://api.infomaniak.com/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
+    "meta": {
+      "tags": ["Mailboxes > Aliases"],
+      "summary": "Create mailbox aliases",
+      "description": "Create an alias for the mailbox specified",
+      "operationId": "Mail/ServicesCreateMailboxAliasesV2",
+      "parameters": [
+        {
+          "description": "The unique identifier (ID) of the mail hosting to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "integer"
+          },
+          "name": "service_mail",
+          "in": "path"
+        },
+        {
+          "description": "The username (that is the part before the @) of the email address you want to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "string"
+          },
+          "name": "mailbox",
+          "in": "path"
+        }
+      ],
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Request body",
+              "type": "object",
+              "properties": {
+                "alias": {
+                  "title": null,
+                  "pattern": "^[A-Za-z0-9._@-]+$",
+                  "type": "string",
+                  "required": false
+                },
+                "aliases": {
+                  "title": null,
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "title": "item",
+                    "pattern": "^[A-Za-z0-9._@-]+$",
+                    "type": "string"
+                  },
+                  "description": "List of aliases",
+                  "required": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "enum": ["success", "error", "asynchronous"],
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Unauthorized",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 401",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": ["not_authorized"],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>not_authorized</strong>: Triggered when the user is not authorized to access this resource.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Forbidden",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 403",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "access_denied",
+                              "alias_domain_not_allowed",
+                              "alias_limit_reached",
+                              "alias_not_available_on_generic_mailbox"
+                            ],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>alias_not_available_on_generic_mailbox</strong>: Alias not available on generic mailbox.</note><note><strong>alias_limit_reached</strong>: Maximum number of aliases reached.</note><note><strong>alias_domain_not_allowed</strong>: Alias domain not allowed.</note><note><strong>access_denied</strong>: Triggered the user do not have access to this resource.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Not Found",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 404",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": ["object_not_found"],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>object_not_found</strong>: Triggered when the asked entity is not accessible.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Conflict",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 409",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": ["alias_already_exists", "free_alias_already_exists"],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>alias_already_exists</strong>: Alias already exists.</note><note><strong>free_alias_already_exists</strong>: Free Alias already exists.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Unprocessable Entity",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 422",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "invalid_email_domain",
+                              "multi_numeric_mailbox",
+                              "not_starting_alpha_mailbox",
+                              "sign_plus_mailbox"
+                            ],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>sign_plus_mailbox</strong>: Local Part should not contains plus sign.</note><note><strong>multi_numeric_mailbox</strong>: Local Part should not only be numeric.</note><note><strong>not_starting_alpha_mailbox</strong>: Local Part should start with alpha sign.</note><note><strong>invalid_email_domain</strong>: Email domain is not free.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Internal Server Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic error response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "title": "The error returned when the http code is 500",
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "enum": ["unexpected_error"],
+                            "type": "string",
+                            "description": "The error code returned, the <strong>description</strong> add details relative to this code.<note><strong>unexpected_error</strong>: Triggered when something unknown happens.</note>"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "More details about the error"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "x-version": 2,
+      "x-category": "Mail Services",
+      "x-subCategory": "Mailboxes > Aliases",
+      "x-visible": true,
+      "x-scopes": ["mail"],
+      "x-badges": [],
+      "x-auth-user": true,
+      "queryParameters": [],
+      "pathParameters": [
+        {
+          "description": "The unique identifier (ID) of the mail hosting to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "integer"
+          },
+          "name": "service_mail",
+          "in": "path"
+        },
+        {
+          "description": "The username (that is the part before the @) of the email address you want to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "string"
+          },
+          "name": "mailbox",
+          "in": "path"
+        }
+      ],
+      "headerParameters": [],
+      "x-codeSamples": [
+        {
+          "lang": "Curl",
+          "label": "Curl",
+          "source": " curl -X POST \\\n -H \"Authorization: Bearer YOUR-TOKEN-HERE\" \\\n -H \"Content-Type: application/json\" \\\n -d '{\n    \"alias\": \"example\",\n    \"aliases\": [\n        \"example\"\n    ]\n}' \\\n'https://api.infomaniak.com/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases'\n"
+        }
+      ],
+      "x-is-beta": false,
+      "x-is-public-cloud": false
+    }
+  }
+}

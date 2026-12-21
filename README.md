@@ -26,13 +26,17 @@ their own Infomaniak token on a private page and approves one account. Never
 paste a token into chat or a GitHub issue. Native client onboarding is still
 being qualified.
 
-First, name the domain to audit on the private consent page. Replace `example.com`:
+Choose **Inspect a domain** during sign-in, then **Show domains for this account**.
+Pick a domain and substitute its name for `example.com` in this question.
 
-> Use Infomaniak to run a read-only DNS audit of example.com. Explain each SPF,
-> DKIM, DMARC and MX finding in plain language. Do not prepare or make any change.
+> Can I move the website at example.com without breaking email? Check its stored
+> DNS, explain the MX, SPF, DKIM and DMARC findings, and tell me what still needs
+> testing. Leave everything unchanged.
 
-The audit only reads. Naming a domain also permits change previews; every write
-still needs your confirmation. A discovery-only connection cannot run this audit.
+**List services** shows inventory only. **Inspect a domain** also checks selected
+Web Hosting sites and S3 buckets without write tools. **Prepare changes** enables
+previews for the resources you name. Each write needs your confirmation.
+
 Follow the [Claude Code guide](https://infomaniak-mcp.com/guides/claude-code),
 [inspect/change DNS](https://infomaniak-mcp.com/guides/dns-records), or
 [deploy/roll back a VPS app](https://infomaniak-mcp.com/guides/vps-deploy).
@@ -45,6 +49,8 @@ implemented workflow; automated fixture tests do not establish native client acc
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Discovery              | Approved account/product inventory and resource-name resolution                                                                        |
 | DNS                    | Records, audit, propagation and expiry; record create/update/delete in consented domains                                               |
+| Web Hosting            | Read-only SSL expiry, DNS, sender SPF and application updates when the provider supplies them                                          |
+| Public Cloud S3        | Read-only public access, versioning, replication and Object Lock settings for selected buckets                                         |
 | Mail                   | Consented mailbox metadata, aliases and forwarding; supported settings changes                                                         |
 | VPS apps               | Customer-owned runner, pinned stateless Dockerfile deployment, health, requested logs and retained-image rollback                      |
 | Official documentation | Live help search in seven languages, live developer index, current guides and API references                                           |
@@ -63,7 +69,12 @@ Use `https://infomaniak-mcp.com/mcp` with the client's OAuth flow. Every custome
 connects their own Infomaniak token privately, chooses an account and selects
 resources. Customers do not need a local runtime or their own server. An optional
 VPS deployment needs a paired customer-owned runner. Existing grants never
-expand automatically; explicit read-only remains authoritative.
+expand automatically. Reconnect to add read-only checks to an existing account.
+
+The same endpoint supports MCP 2025-11-25 and 2026-07-28. Modern clients can
+resume a confirmation in chat and track approved deployments through negotiated
+Tasks. Browser confirmation remains available. See [resource workflows](docs/resource-workflows.md)
+and [protocol compatibility](docs/hosted.md#protocol-compatibility).
 
 See the [API and current capabilities](https://infomaniak-mcp.com/api),
 [client qualification evidence](https://infomaniak-mcp.com/clients) and
@@ -92,7 +103,7 @@ claude plugin marketplace add leonhoulier/infomaniak-ai
 claude plugin install infomaniak@infomaniak-mcp
 ```
 
-Version 0.3.8 is [published in the MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/0.3.8).
+Find the [latest published MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/latest).
 The entry points to the hosted OAuth endpoint; customers do not need an npm
 package. Claude is submitted for review, Cursor has received the publisher application, and OpenAI has an uploaded draft. These are not approved directory listings.
 Repository installation and public downloads are available separately. See the

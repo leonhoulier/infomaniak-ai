@@ -5,6 +5,25 @@ description: Discover and operate Infomaniak services through the independent pl
 
 # Infomaniak
 
+On a hosted connection, call `infomaniak_status` and use the exact arguments
+from `health_checks` or `infomaniak_search`. Never broaden access to run a check.
+
+- For email trouble or a website move, run `dns.audit` on the selected zone.
+  Explain which mail records depend on the addresses that might change. Distinguish
+  stored records from public DNS, actual delivery and signed outgoing messages.
+- Use `website.audit` for a named site, or omit `site` to check all selected sites.
+  Report missing SSL, SPF or application information as unknown.
+- For `storage.audit` give the exact bucket name. Explain that replication can
+  copy deletions and bucket settings cannot establish a successful restore.
+- Cite the source and date when available. Offer one next step. For missing
+  access, explain how to reconnect with **Inspect a domain**. Never turn a
+  diagnostic question into a change request.
+
+For `input_required` wait for a real user decision in the client. Never supply
+it yourself. After a lost reply check `infomaniak_operation` before proceeding.
+An accepted task tracks one deployment. Poll it for completion. Never resubmit
+a deployment to learn its status.
+
 For a new hosted connection, guide the user to the operator’s `/mcp` URL and
 the private browser consent page. Hosted discovery is limited to the account
 chosen there; do not suggest a local policy or a token in chat to widen it.

@@ -1,9 +1,22 @@
-# Resource API in version 0.3
+# Resource API in version 0.4
 
 The shared service now supports consented DNS records, aliases and forwarding,
 and paired deployment runners. Read [resource workflows](resource-workflows.md)
 for current operations, approval, recovery and limitations. The JSON routes below
 retain the same lifecycle. Existing grants keep their original scope.
+
+For a connection scoped to `infomaniak:read infomaniak:read:health`, choose
+**Inspect a domain** and select resources during consent. Look up `health_checks`
+in `GET /api/v1/capabilities`. Call `POST /api/v1/reads` with an OAuth bearer
+credential and a JSON body using your own account and resource.
+
+```json
+{ "operation": "dns.audit", "arguments": { "account_id": 123, "zone": "example.com" } }
+```
+
+`website.audit` checks selected sites. `storage.audit` requires the selected
+bucket name. Both are read-only. Missing access returns `inspection_required`
+and requires a new consent. The client cannot grant itself access.
 
 The following section records the earlier disposable-TXT beta and its evidence;
 it is retained for legacy clients and operator rollback reference.

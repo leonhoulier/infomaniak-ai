@@ -4,7 +4,7 @@ import { page, escapeHtml as e, FIRST_PROMPT, claudeCommand } from "./hosted-pag
 export type Lang = "en" | "fr";
 export type GuideKey = "claude-code" | "dns-records" | "vps-deploy";
 const KEYS: GuideKey[] = ["claude-code", "dns-records", "vps-deploy"];
-const UPDATED = { en: "Updated 19 November 2026", fr: "Mis à jour le 19 novembre 2026" };
+const UPDATED = { en: "Updated 21 December 2026", fr: "Mis à jour le 21 décembre 2026" };
 const TOKEN_GUIDE =
   "https://www.infomaniak.com/en/support/faq/2582/add-and-manage-infomaniak-api-tokens";
 
@@ -117,9 +117,9 @@ const GUIDES: Record<Lang, Record<GuideKey, Guide>> = {
 <section class="section"><h2>4. Approve one account and your domain</h2><ol class="instructions">
 <li>Paste the token into the password field and select <strong>Find my accounts</strong>.</li>
 <li>Choose the account to share.</li>
-<li>Under <strong>Domains for DNS management</strong>, enter the domain to audit, for example ${ic("example.com")}.</li>
+<li>Choose <strong>Inspect a domain</strong>, then <strong>Show domains for this account</strong>. Select the domain or enter its full name.</li>
 <li>Select <strong>Allow selected access</strong>. The browser returns you to Claude Code.</li></ol>
-<p>The audit only reads. The DNS audit operation is available only for domains named on this page. Naming a domain also lets Claude prepare DNS changes, but nothing changes unless you confirm one specific change. If you uncheck <strong>Allow changes to the resources below</strong>, the connection is read-only: it can list your services but cannot run the DNS audit.</p></section>
+<p>This grants a read-only audit of the selected domain. <strong>List services</strong> only shows the account and its products. To preview changes later, reconnect and choose <strong>Prepare changes</strong>. Each change needs your confirmation.</p><p>If you only see account discovery, check that your client requests <code>infomaniak:read:health</code> as well as <code>infomaniak:read</code>, then reconnect.</p></section>
 <section class="section" id="first-task"><h2>5. Run the audit</h2><p>Replace ${ic("example.com")} with the domain you approved:</p>${copyBlock("en", "guide-first-prompt", FIRST_PROMPT.en, "Copy first prompt")}
 <p>Claude calls ${ic("infomaniak_status")}, then ${ic("infomaniak_read")} with the ${ic("dns.audit")} operation. It reads your stored zone and returns findings such as:</p>${findingsList("en")}
 <p>It reads the zone; it does not test mail delivery or DKIM signing. To inspect or change a record next, see <a href="${guidePath("en", "dns-records")}">inspect and safely change a DNS record</a>.</p></section>
@@ -134,7 +134,7 @@ const GUIDES: Record<Lang, Record<GuideKey, Guide>> = {
       summary: "Read records, audit and propagation, then one previewed change you confirm.",
       body: () => `
 <p class="lead">Read a zone, check what resolvers see, then make one change. Every change is a preview first. Nothing is sent to Infomaniak until you confirm that exact preview.</p>
-<section class="section"><h2>Before you start</h2><p>Connect with the domain named under <strong>Domains for DNS management</strong> on the consent page. If you have not connected yet, follow <a href="${guidePath("en", "claude-code")}">connect Infomaniak to Claude Code</a> or the <a href="/#setup">setup for other AI apps</a>. A connection only covers the domains you named; add another domain by connecting again.</p></section>
+<section class="section"><h2>Before you start</h2><p>For full record access, choose <strong>Prepare changes</strong> and enter the domain under <strong>Domains for DNS management</strong> on the consent page. If you have not connected yet, follow <a href="${guidePath("en", "claude-code")}">connect Infomaniak to Claude Code</a> or the <a href="/#setup">setup for other AI apps</a>. A connection only covers the domains you named; add another domain by connecting again.</p></section>
 <section class="section"><h2>Inspect</h2><dl class="tool-list">
 <dt>${ic("dns.records.list")}</dt><dd>Every record in the zone. The apex appears as source ${ic(".")}; MX priority is part of the target (${ic("10 mx.example.com")}); TXT targets may keep their quotes.</dd>
 <dt>${ic("dns.audit")}</dt><dd>SPF, DMARC, DKIM, MX, apex CNAME and low TTL findings from the stored zone.</dd>
@@ -199,9 +199,9 @@ const GUIDES: Record<Lang, Record<GuideKey, Guide>> = {
 <section class="section"><h2>4. Autoriser un compte et votre domaine</h2><ol class="instructions">
 <li>Collez le jeton dans le champ mot de passe et choisissez <strong lang="en">Find my accounts</strong>.</li>
 <li>Choisissez le compte à partager.</li>
-<li>Sous <strong lang="en">Domains for DNS management</strong>, saisissez le domaine à auditer, par exemple ${ic("example.com")}.</li>
+<li>Choisissez <strong lang="en">Inspect a domain</strong>, puis <strong lang="en">Show domains for this account</strong>. Sélectionnez le domaine ou saisissez son nom complet.</li>
 <li>Choisissez <strong lang="en">Allow selected access</strong>. Le navigateur vous renvoie vers Claude Code.</li></ol>
-<p>L’audit ne fait que lire. L’opération d’audit DNS n’est disponible que pour les domaines saisis sur cette page. Saisir un domaine permet aussi à Claude de préparer des modifications DNS, mais rien ne change sans votre confirmation d’une modification précise. Si vous décochez <strong lang="en">Allow changes to the resources below</strong>, la connexion est en lecture seule : elle liste vos services mais ne peut pas lancer l’audit DNS.</p></section>
+<p>Ce choix donne accès à l’audit du domaine en lecture seule. <strong lang="en">List services</strong> affiche uniquement le compte et ses produits. Pour préparer des modifications, reconnectez-vous et choisissez <strong lang="en">Prepare changes</strong>. Chaque modification demande votre confirmation.</p><p>Si seul le compte apparaît, vérifiez que le client demande <code>infomaniak:read:health</code> en plus de <code>infomaniak:read</code>, puis reconnectez-vous.</p></section>
 <section class="section" id="first-task"><h2>5. Lancer l’audit</h2><p>Remplacez ${ic("example.com")} par le domaine autorisé :</p>${copyBlock("fr", "guide-first-prompt", FIRST_PROMPT.fr, "Copier la première demande")}
 <p>Claude appelle ${ic("infomaniak_status")}, puis ${ic("infomaniak_read")} avec l’opération ${ic("dns.audit")}. Il lit la zone enregistrée et renvoie des constats comme :</p>${findingsList("fr")}
 <p>L’audit lit la zone ; il ne teste ni la distribution du courrier ni la signature DKIM. Pour inspecter ou modifier un enregistrement ensuite, voir <a href="${guidePath("fr", "dns-records")}">inspecter et modifier un enregistrement DNS en sécurité</a>.</p></section>
@@ -217,7 +217,7 @@ const GUIDES: Record<Lang, Record<GuideKey, Guide>> = {
         "Lire, auditer, vérifier la propagation, puis une modification prévisualisée que vous confirmez.",
       body: () => `
 <p class="lead">Lisez une zone, vérifiez ce que voient les résolveurs, puis effectuez une modification. Chaque modification commence par un aperçu. Rien n’est envoyé à Infomaniak avant que vous confirmiez cet aperçu exact.</p>
-<section class="section"><h2>Avant de commencer</h2><p>Connectez-vous en saisissant le domaine sous <strong lang="en">Domains for DNS management</strong> sur la page d’autorisation. Si ce n’est pas encore fait, suivez <a href="${guidePath("fr", "claude-code")}">connecter Infomaniak à Claude Code</a> ou la <a href="/#setup">configuration pour d’autres applications IA</a>. Une connexion couvre uniquement les domaines saisis ; pour en ajouter un, connectez-vous à nouveau.</p></section>
+<section class="section"><h2>Avant de commencer</h2><p>Pour accéder aux enregistrements, choisissez <strong lang="en">Prepare changes</strong> et saisissez le domaine sous <strong lang="en">Domains for DNS management</strong> sur la page d’autorisation. Si ce n’est pas encore fait, suivez <a href="${guidePath("fr", "claude-code")}">connecter Infomaniak à Claude Code</a> ou la <a href="/#setup">configuration pour d’autres applications IA</a>. Une connexion couvre uniquement les domaines saisis ; pour en ajouter un, connectez-vous à nouveau.</p></section>
 <section class="section"><h2>Inspecter</h2><dl class="tool-list">
 <dt>${ic("dns.records.list")}</dt><dd>Tous les enregistrements de la zone. L’apex apparaît avec la source ${ic(".")} ; la priorité MX fait partie de la cible (${ic("10 mx.example.com")}) ; les cibles TXT peuvent garder leurs guillemets.</dd>
 <dt>${ic("dns.audit")}</dt><dd>Constats SPF, DMARC, DKIM, MX, CNAME à l’apex et TTL bas, à partir de la zone enregistrée.</dd>

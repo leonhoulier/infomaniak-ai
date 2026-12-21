@@ -1,19 +1,19 @@
 import type { Express } from "express";
-import { readFileSync } from "node:fs";
-
-const { version } = JSON.parse(
-  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-) as { version: string };
+import { SERVICE_VERSION as version } from "./version.js";
 import { page, escapeHtml as e } from "./hosted-pages.js";
 export const SERVICE_VERSION = version;
 
 // Compatibility is evidence, not a promise inferred from the MCP protocol.
 export const CLIENT_QUALIFICATION = {
-  updated: "2026-10-29",
+  updated: "2026-12-21",
   service_version: version,
   protocol: {
     transport: "Streamable HTTP",
-    oauth: "authorization code + S256 PKCE + dynamic registration",
+    oauth:
+      "authorization code + S256 PKCE with dynamic registration or supported client metadata documents",
+    revisions: ["2025-11-25", "2026-07-28"],
+    evidence:
+      "Official SDK tests with isolated accounts. Individual client results below retain the version and date tested.",
     isolated_http_tests: true,
   },
   clients: [

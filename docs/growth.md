@@ -21,6 +21,9 @@ Optional server-side PostHog events include:
 | `connection_activated`                         | The connection's first successful `infomaniak_read`, labelled with a fixed operation name   |
 | `tool_completed`, `tool_failed`                | One handler outcome for every registered MCP tool, including documentation and write tools  |
 | `write_verified`, `write_not_verified`         | A returned plan was observed as verified, or failed/unknown; deduplicated by event and plan |
+| `read_outcome`                                 | Each hosted resource read over MCP or JSON, with a fixed operation and outcome class        |
+| `first_audit_completed`                        | One successful DNS, website or S3 audit per connection during its lifetime                  |
+| `weekly_audit_adoption`                        | New eligible connections and how many completed an audit in the first 24 hours              |
 | `connection_disconnected`                      | Browser connection revocation                                                               |
 | `weekly_active_connections`                    | A closed ISO week's count of connections with at least one successful tool call             |
 
@@ -31,6 +34,20 @@ connections can belong to the same person. No stable visitor/connection identity
 is sent to PostHog, so these counts cannot establish unique users, conversion,
 cohort retention or the five-customer milestone. Confirm task completion and
 return visits through voluntary feedback.
+
+For the first four complete UTC weeks after release, compare
+`sum(completed_within_24h) / sum(eligible)` for uncapped weekly audit cohorts.
+Show both counts and omit the rate for an empty denominator. A connection
+joins at its first successful authorization-code exchange if it has a named
+audit resource, including managed DNS. A refresh never adds a second entry.
+A local encrypted marker expires 24 hours later. Only weekly totals leave
+the service after the last new connection has had a full day. An audit that
+reports a problem counts as completed. Count people separately with consent.
+
+`read_outcome` distinguishes completed, permission, invalid input, ownership,
+upstream, incomplete and other outcomes. It contains no request or error text.
+**Inspect a domain** is labelled `inspection`. GPC or DNT during browser setup
+also suppresses activity counts on the resulting connection.
 
 Only fixed labels leave the service. No account IDs, domains, addresses, tokens,
 prompts, payloads, raw referrers or IPs are included. Each event gets a fresh

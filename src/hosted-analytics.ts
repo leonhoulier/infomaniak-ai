@@ -10,6 +10,8 @@ const events = [
   "setup_token_rejected",
   "connection_approved",
   "connection_activated",
+  "first_audit_completed",
+  "read_outcome",
   "connection_disconnected",
   "tool_completed",
   "tool_failed",
@@ -36,6 +38,8 @@ const operations = new Set([
   "resources.resolve",
   "dns.records.list",
   "dns.audit",
+  "website.audit",
+  "storage.audit",
   "dns.propagation",
   "domains.expiry",
   "mail.mailbox.get",
@@ -47,13 +51,23 @@ const operations = new Set([
   "deployment.job.get",
 ]);
 const allowed = {
-  access: new Set(["read_only", "resources", "disposable_dns"]),
+  outcome: new Set([
+    "completed",
+    "permission",
+    "invalid_input",
+    "ownership",
+    "upstream",
+    "incomplete",
+    "other",
+  ]),
+  access: new Set(["inspection", "read_only", "resources", "disposable_dns"]),
   kind: new Set(["dns", "mail", "deployment", "other"]),
   state: new Set(["failed", "unknown"]),
   guide: new Set(["claude-code", "dns-records", "vps-deploy"]),
   lang: new Set(["en", "fr"]),
 };
 export interface Detail {
+  outcome?: string;
   access?: string;
   operation?: string;
   kind?: string;
@@ -69,6 +83,8 @@ export interface HostedAnalytics {
   excludes?(accounts: readonly number[]): boolean;
   /** Mark one connection active this ISO week; closed weeks are sent once as a total. */
   active?(connection: string): void;
+  eligible?(connection: string): void;
+  audited?(connection: string): void;
   shutdown(): Promise<void>;
 }
 
@@ -88,7 +104,7 @@ function sanitize(detail: Detail = {}): Record<string, string> {
   const result: Record<string, string> = {};
   if (detail.operation !== undefined)
     result.operation = operations.has(detail.operation) ? detail.operation : "other";
-  for (const key of ["access", "kind", "state", "guide", "lang"] as const) {
+  for (const key of ["access", "kind", "state", "guide", "lang", "outcome"] as const) {
     const value = detail[key];
     if (value !== undefined && allowed[key].has(value)) result[key] = value;
   }
@@ -157,9 +173,32 @@ export function createHostedAnalytics(
     send(event, { ...(tool ? { tool } : {}), ...sanitize(detail) });
     return true;
   }
+  type Cohort = { closes: number; eligible: number; completed: number; capped: boolean };
+  let checkedDay = -1;
+  function flushCohorts() {
+    const now = store.now(),
+      day = Math.floor(now / DAY);
+    if (checkedDay === day) return;
+    const complete = store.atomic(() => {
+      const closed = store
+        .list<Cohort>("analytics-cohort")
+        .filter((row) => row.value.closes <= now);
+      for (const row of closed) store.delete("analytics-cohort", row.id);
+      return closed;
+    });
+    checkedDay = day;
+    for (const { id, value } of complete)
+      send("weekly_audit_adoption", {
+        week: id,
+        eligible: value.eligible,
+        completed_within_24h: value.completed,
+        capped: value.capped,
+      });
+  }
   let flushedWeek = "";
   /** Send each closed week's total once. Rows are deleted in the same transaction. */
   function flushClosedWeeks(): void {
+    flushCohorts();
     const current = isoWeek(store.now()).label;
     if (flushedWeek === current) return;
     const totals = store.atomic(() => {
@@ -209,6 +248,46 @@ export function createHostedAnalytics(
     },
     excludes(accounts) {
       return accounts.some((account) => excluded.has(account));
+    },
+    eligible(connection) {
+      guard(() => {
+        flushCohorts();
+        const now = store.now(),
+          { start, label } = isoWeek(now);
+        const key = fingerprint("audit-window:" + connection);
+        store.atomic(() => {
+          if (store.get("analytics-window", key)) return;
+          const cohort = store.get<Cohort>("analytics-cohort", label) ?? {
+            closes: start + 8 * DAY,
+            eligible: 0,
+            completed: 0,
+            capped: false,
+          };
+          if (cohort.eligible >= WEEK_CAP) cohort.capped = true;
+          else {
+            store.put("analytics-window", key, { week: label, done: false }, now + DAY);
+            cohort.eligible++;
+          }
+          store.put("analytics-cohort", label, cohort, start + 21 * DAY);
+        });
+      });
+    },
+    audited(connection) {
+      guard(() => {
+        const key = fingerprint("audit-window:" + connection);
+        store.atomic(() => {
+          const window = store.get<{ week: string; done: boolean }>("analytics-window", key);
+          if (!window || window.done) return;
+          const cohort = store.get<Cohort>("analytics-cohort", window.week);
+          if (!cohort || store.now() >= cohort.closes) return;
+          // Neither the observation period nor reporting retention slides on use.
+          store.replaceValue("analytics-window", key, { ...window, done: true });
+          store.replaceValue("analytics-cohort", window.week, {
+            ...cohort,
+            completed: cohort.completed + 1,
+          });
+        });
+      });
     },
     active(connection) {
       guard(() => {

@@ -1,7 +1,7 @@
 {
   "name": "infomaniak",
-  "version": "0.3.8",
-  "description": "Manage Infomaniak DNS, mail settings and VPS apps, with current official documentation. Independent and unofficial.",
+  "version": "0.4.0",
+  "description": "Check Infomaniak DNS, websites and S3 backups. Manage mail, DNS and VPS apps with approval. Independent and open source.",
   "author": {
     "name": "L\u00e9on Houlier",
     "url": "https://leonhoulier.com"

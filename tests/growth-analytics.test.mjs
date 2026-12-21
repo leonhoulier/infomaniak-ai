@@ -406,6 +406,7 @@ test("the first-task path counts setup, activation, verified writes and weekly a
             "tool",
             "access",
             "operation",
+            "outcome",
             "kind",
             "state",
           ].includes(k),
@@ -474,4 +475,67 @@ test("an analytics implementation that throws cannot change consent or tool resu
   });
   assert(!result.isError, JSON.stringify(result));
   assert.equal((await f.request("/")).status, 200);
+});
+
+test("eligible cohorts wait for the full 24 hours, survive restarts and export totals only", async (t) => {
+  let now = Date.parse("2026-12-20T23:59:00Z");
+  const s = await analyticsStore(t, () => now),
+    captured = [];
+  let a = createHostedAnalytics(s.store, env, fakeClient(captured));
+  for (const k of ["sensitive-id-one", "sensitive-id-two"]) a.eligible(k);
+  a.eligible("sensitive-id-one");
+  a.audited("unobserved");
+  now += 60_000;
+  a.audited("sensitive-id-one");
+  a.audited("sensitive-id-one");
+  a.record("homepage_viewed");
+  const reported = () => captured.filter((e) => e.event === "weekly_audit_adoption");
+  assert.equal(reported().length, 0);
+  a = createHostedAnalytics(s.reopen(), env, fakeClient(captured));
+  now = Date.parse("2026-12-21T23:59:05Z");
+  a.audited("sensitive-id-two");
+  a.record("homepage_viewed");
+  assert.equal(reported().length, 0);
+  now = Date.parse("2026-12-22T00:00:00Z");
+  a.record("homepage_viewed");
+  a = createHostedAnalytics(s.reopen(), env, fakeClient(captured));
+  a.record("homepage_viewed");
+  assert.equal(reported().length, 1);
+  assert.deepEqual(reported()[0].properties, {
+    $process_person_profile: false,
+    service: "infomaniak-mcp",
+    week: "2026-W51",
+    eligible: 2,
+    completed_within_24h: 1,
+    capped: false,
+  });
+  assert.doesNotMatch(JSON.stringify(captured), /sensitive-id|unobserved/);
+});
+test("audit outcomes have fixed dimensions and the first successful audit is unique across transports", async (t) => {
+  const s = await analyticsStore(t),
+    captured = [];
+  const analytics = createHostedAnalytics(s.store, env, fakeClient(captured));
+  const f = await hostedFixture(t, { analytics });
+  const { access } = await consentFlow(f);
+  assert.equal(s.store.list("analytics-window").length, 1);
+  const client = await connect(f, access);
+  t.after(() => client.close());
+  const args = { operation: "dns.audit", arguments: { account_id: 10, zone: "example.com" } };
+  await f.json("/api/v1/reads", args, access);
+  await client.callTool({ name: "infomaniak_read", arguments: args });
+  await f.json(
+    "/api/v1/reads",
+    { operation: "website.audit", arguments: { account_id: 10 } },
+    access,
+  );
+  await f.json("/api/v1/reads", { operation: "secret-user-operation", arguments: {} }, access);
+  const outcomes = captured.filter((e) => e.event === "read_outcome").map((e) => e.properties);
+  assert.deepEqual(
+    outcomes.slice(0, 3).map((e) => e.outcome),
+    ["completed", "completed", "permission"],
+  );
+  assert.equal(outcomes.at(-1).operation, "other");
+  assert.equal(captured.filter((e) => e.event === "first_audit_completed").length, 1);
+  assert.equal(s.store.list("analytics-cohort")[0].value.completed, 1);
+  assert.doesNotMatch(JSON.stringify(captured), /example\.com|secret-user-operation/);
 });

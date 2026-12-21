@@ -137,7 +137,56 @@ async function dnsState(api: Api, a: Args): Promise<unknown> {
     }),
   );
 }
+const aliasBase = (a: Args) => "/2" + mailBase(a).slice(2) + "/aliases";
+export const legacyAliasInput = z.object({ ...mail, alias: local }).strict();
+const aliasName = local
+  .refine((s) => /^[a-zA-Z0-9._-]+$/.test(s))
+  .transform((s) => s.toLowerCase());
+type Alias = { address: string; status: "enabled" | "disabled" };
+function normalizedAliases(rows: Alias[]) {
+  const entries = sorted(rows);
+  return {
+    aliases: entries.map((r) => r.address),
+    entries,
+    enabled_alias: entries.some((r) => r.status === "enabled"),
+  };
+}
 async function aliasState(api: Api, a: Args): Promise<unknown> {
+  const rows = list(await api.request("GET", aliasBase(a))).map(object);
+  let domain: string | undefined;
+  if (rows.some((r) => typeof r.address === "string" && r.address.includes("@"))) {
+    const box = object(await api.request("GET", mailBase(a)));
+    const full = String(box.mailbox ?? box.email)
+      .toLowerCase()
+      .split("@");
+    if (full.length !== 2 || !full[1] || full[0] !== String(a.mailbox_name).toLowerCase())
+      throw new PluginError("invalid_response", "The mailbox domain could not be verified.");
+    domain = full[1];
+  }
+  const seen = new Set<string>();
+  return normalizedAliases(
+    rows.map((row) => {
+      const parts = typeof row.address === "string" ? row.address.toLowerCase().split("@") : [];
+      const address = parts[0];
+      if (
+        !address ||
+        !local.safeParse(address).success ||
+        parts.length > 2 ||
+        (parts.length === 2 && parts[1] !== domain) ||
+        seen.has(address) ||
+        (row.status !== "enabled" && row.status !== "disabled")
+      )
+        throw new PluginError(
+          "invalid_response",
+          "Alias identity or status is ambiguous. Review the mailbox in Manager.",
+        );
+      seen.add(address);
+      return { address, status: row.status };
+    }),
+  );
+}
+// Only used by reconciliation of previously sent v1 mutations.
+export async function legacyAliasState(api: Api, a: Args): Promise<unknown> {
   const data = object(await api.request("GET", mailBase(a) + "/aliases"));
   return {
     enabled_alias: bool(data.enabled_alias),
@@ -356,11 +405,13 @@ const operations: Operation[] = [
   }),
   reading({
     id: "mail.aliases.list",
-    notes: ["Aliases are returned as the part before @; alias writes take the same form."],
+    notes: [
+      "The entries list gives the local part and enabled or disabled status. Supply just the local part to add or remove one alias.",
+    ],
     product: "Mail Services",
     summary: "Inspect aliases for a mailbox in a granted hosting.",
     method: "GET",
-    path: "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/aliases",
+    path: "/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
     resource: scopeMail,
     input: z.object(mail).strict(),
     read: aliasState,
@@ -495,37 +546,32 @@ for (const action of ["add", "delete"] as const)
       summary: "Plan " + action + " of one mailbox alias.",
       method: action === "add" ? "POST" : "DELETE",
       path:
-        "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/aliases" +
+        "/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases" +
         (action === "delete" ? "/{alias}" : ""),
       resource: scopeMail,
-      input: z.object({ ...mail, alias: local }).strict(),
+      input: z.object({ ...mail, alias: aliasName }).strict(),
       inspect: aliasState,
       change: (a, b) => {
-        const before = object(b),
-          aliases = list(before.aliases) as string[];
-        if (aliases.includes(String(a.alias)) === (action === "add"))
+        const entries = list(object(b).entries) as Alias[];
+        if (entries.some((r) => r.address === a.alias) === (action === "add"))
           throw new PluginError("no_change", "The alias is already in the requested state.");
         return {
           before: b,
-          after: {
-            ...before,
-            enabled_alias: action === "add" || aliases.length > 1,
-            aliases: sorted(
-              action === "add"
-                ? [...aliases, String(a.alias)]
-                : aliases.filter((v) => v !== a.alias),
-            ),
-          },
+          after: normalizedAliases(
+            action === "add"
+              ? [...entries, { address: String(a.alias), status: "enabled" }]
+              : entries.filter((r) => r.address !== a.alias),
+          ),
           request:
             action === "add"
-              ? { method: "POST", path: mailBase(a) + "/aliases", body: { alias: a.alias } }
+              ? { method: "POST", path: aliasBase(a), body: { alias: a.alias } }
               : {
                   method: "DELETE",
-                  path: mailBase(a) + "/aliases/" + encodeURIComponent(String(a.alias)),
+                  path: aliasBase(a) + "/" + encodeURIComponent(String(a.alias)),
                 },
           resource: "mail:" + a.mail_hosting_id + ":" + a.mailbox_name,
           impact:
-            "Change which addresses reach this mailbox. Adding an alias enables mailbox aliases. Infomaniak may notify mailbox users when aliases change. Existing aliases and delivery state are included in the precondition.",
+            "Change which addresses reach this mailbox. Adding an alias expects the new address to be enabled. Infomaniak may notify mailbox users when aliases change. Existing aliases and delivery state are included in the precondition.",
           recovery: recoveryMail,
         };
       },
@@ -702,50 +748,92 @@ interface Finding {
 /** Mail-authentication and record hygiene checks on one zone's stored records. */
 export function auditRecords(records: Array<Record<string, unknown>>): Finding[] {
   const at = (type: string, source: string) =>
-    records.filter((r) => r.type === type && (r.source || ".") === source);
+    records.filter(
+      (r) =>
+        String(r.type).toUpperCase() === type &&
+        String(r.source || ".")
+          .toLowerCase()
+          .replace(/^@$/, ".") === source,
+    );
   const findings: Finding[] = [];
   const add = (code: string, severity: Finding["severity"], message: string) =>
     findings.push({ code, severity, message });
-  const spf = at("TXT", ".").filter((r) => unquote(String(r.target)).startsWith("v=spf1"));
+  const spf = at("TXT", ".").filter((r) => /^v=spf1(?:\s|$)/i.test(unquote(String(r.target))));
   const mx = at("MX", ".").map((r) => host(String(r.target).replace(/^\d+\s+/, "")));
   if (spf.length === 0)
-    add("spf_missing", "warning", "No SPF record at the apex; anyone can send as this domain.");
-  if (spf.length > 1)
     add(
-      "spf_multiple",
-      "error",
-      "More than one SPF record at the apex; receivers treat SPF as broken.",
+      "spf_missing",
+      "warning",
+      "No apex SPF policy was found in the stored zone. Check which services send mail for this domain.",
     );
+  if (spf.length > 1)
+    add("spf_multiple", "error", "Multiple apex SPF policies can cause a permanent SPF error.");
   for (const r of spf) {
     const value = unquote(String(r.target));
     if (/\s\+all\b/.test(value))
-      add("spf_allows_all", "error", "SPF ends in +all, which authorizes every sender.");
+      add(
+        "spf_allows_all",
+        "error",
+        "SPF contains +all, which allows any sender reaching that rule.",
+      );
     if (mx.includes("mta-gw.infomaniak.ch") && !value.includes("include:spf.infomaniak.ch"))
       add(
         "spf_missing_infomaniak",
         "warning",
-        "MX is Infomaniak but SPF lacks include:spf.infomaniak.ch; Infomaniak-sent mail may fail SPF.",
+        "Inbound mail uses Infomaniak. Verify the outgoing servers before deciding whether to include spf.infomaniak.ch.",
       );
   }
-  const dmarc = at("TXT", "_dmarc").filter((r) => unquote(String(r.target)).startsWith("v=DMARC1"));
-  if (dmarc.length === 0) add("dmarc_missing", "warning", "No DMARC record at _dmarc.");
+  const dmarc = at("TXT", "_dmarc").filter((r) =>
+    /^v=DMARC1(?:\s*;|$)/i.test(unquote(String(r.target))),
+  );
+  if (dmarc.length > 1)
+    add(
+      "dmarc_multiple",
+      "error",
+      "Multiple DMARC policies can prevent receivers from applying the intended policy.",
+    );
+  else if (at("CNAME", "_dmarc").length)
+    add(
+      "dmarc_delegated",
+      "info",
+      "_dmarc points elsewhere. Check the target before adding any record.",
+    );
+  else if (dmarc.length === 0) add("dmarc_missing", "warning", "No DMARC record at _dmarc.");
   else if (dmarc.some((r) => /;\s*p=none\b/i.test(unquote(String(r.target)))))
-    add("dmarc_monitor_only", "info", "DMARC policy is p=none: reports only, nothing is rejected.");
-  const dkim = records.filter((r) => String(r.source ?? "").endsWith("_domainkey"));
+    add(
+      "dmarc_monitor_only",
+      "info",
+      "DMARC requests monitoring. Receiving servers can still filter mail.",
+    );
+  const dkim = records.filter(
+    (r) =>
+      /^(?:.*\.)?_domainkey$/i.test(String(r.source ?? "")) &&
+      ["TXT", "CNAME", "NS"].includes(String(r.type)),
+  );
   if (dkim.some((r) => r.type === "NS"))
     add(
       "dkim_delegated",
       "info",
-      "_domainkey is delegated by NS; DKIM keys are served by those name servers, not this zone.",
+      "An NS record delegates DKIM lookups. Check the delegated name servers.",
     );
   else if (dkim.length === 0 && mx.length > 0)
     add(
       "dkim_not_found",
       "info",
-      "No DKIM record under _domainkey. Inconclusive: selectors are not discoverable from the zone alone.",
+      "No DKIM records were found here. Verify the active selector with the mail service.",
     );
   if (mx.length === 0)
-    add("mx_missing", "info", "No MX at the apex; mail to this domain is not delivered.");
+    add(
+      "mx_missing",
+      "info",
+      "No apex MX is stored. Senders can fall back to the domain address, so confirm the intended mail routing.",
+    );
+  else if (mx.includes(""))
+    add(
+      "mx_null",
+      "info",
+      "A null MX can intentionally disable incoming email. Check whether this domain should receive mail.",
+    );
   if (at("CNAME", ".").length > 0)
     add(
       "apex_cname",
@@ -755,6 +843,101 @@ export function auditRecords(records: Array<Record<string, unknown>>): Finding[]
   const low = records.filter((r) => Number(r.ttl) < 300 && r.type !== "NS");
   if (low.length > 0) add("low_ttl", "info", low.length + " record(s) have a TTL under 300 s.");
   return findings;
+}
+/** Dated references are release metadata. docs_read retrieves the current guide. */
+export function guide(id: number, date: string) {
+  return {
+    url: "https://faq.infomaniak.com/" + id,
+    article_updated_at: date,
+    checked_at: "2026-12-21",
+  };
+}
+export async function dnsReport(api: Api, a: Args, writable = false) {
+  const records = list(await dnsState(api, a)).map(object);
+  const detected = auditRecords(records);
+  const domain = String(a.zone);
+  const mailHosts = records
+    .filter((r) => r.type === "MX" && [".", "@"].includes(String(r.source)))
+    .map((r) => host(String(r.target).replace(/^\d+\s+/, "")));
+  if (
+    mailHosts.includes(domain) ||
+    records.some(
+      (r) =>
+        ["A", "AAAA", "CNAME"].includes(String(r.type)) &&
+        mailHosts.includes(host(apexName(domain, String(r.source)))),
+    )
+  ) {
+    detected.push({
+      code: "mx_web_dependency",
+      severity: "warning",
+      message:
+        "A mail exchanger points at a host in this zone. Changing its address during a web move could reroute incoming mail.",
+    });
+  }
+  if (
+    records.some(
+      (r) =>
+        r.type === "TXT" &&
+        /^v=spf1\s/i.test(unquote(String(r.target))) &&
+        /\s[+~?-]?a(?:\s|\/|$)/i.test(unquote(String(r.target))),
+    )
+  ) {
+    detected.push({
+      code: "spf_web_dependency",
+      severity: "warning",
+      message:
+        "An SPF a mechanism depends on the domain address. A website move can change which senders pass SPF.",
+    });
+  }
+  const findings = detected.map((f) => {
+    const source = f.code.startsWith("spf")
+      ? guide(2199, "2026-12-17")
+      : f.code.startsWith("dkim")
+        ? guide(841, "2026-12-17")
+        : f.code.startsWith("dmarc")
+          ? guide(1552, "2026-12-17")
+          : f.code.startsWith("mx")
+            ? guide(2110, "2026-12-17")
+            : guide(2026, "2026-12-09");
+    const manager =
+      f.code.includes("delegated") ||
+      ["dkim_not_found", "mx_null", "dmarc_monitor_only", "low_ttl"].includes(f.code);
+    const next = f.code.startsWith("spf")
+      ? "Confirm all sending services before preparing a single SPF policy."
+      : f.code.startsWith("dkim")
+        ? "Check the signing selector and delegation with the mail service."
+        : f.code.startsWith("dmarc")
+          ? "Check reporting and sender alignment before setting an enforcement policy."
+          : f.code.startsWith("mx")
+            ? "Confirm the incoming mail host before changing web addresses or name servers."
+            : "Check the record and its TTL against the planned website move.";
+    return {
+      ...f,
+      source,
+      next_step: next,
+      action: manager ? "manager" : writable ? "reviewed_plan" : "permission_required",
+    };
+  });
+  return {
+    zone: domain,
+    records: records.length,
+    checked_at: new Date().toISOString(),
+    basis: "Infomaniak stored DNS zone",
+    checks: [
+      "MX routing",
+      "SPF",
+      "DKIM selectors and delegation",
+      "DMARC",
+      "apex CNAME",
+      "TTL",
+      "website move dependencies",
+    ],
+    findings,
+    move_check:
+      "Preserve MX, SPF, DKIM, DMARC and the addresses used by mail hosts. Compare the public answers before changing name servers.",
+    limits:
+      "This checks stored configuration only. It cannot confirm public DNS, message delivery, DKIM signing, spam placement or sender reputation.",
+  };
 }
 const RESOLVERS = { google: "8.8.8.8", cloudflare: "1.1.1.1", quad9: "9.9.9.9" } as const;
 /** Swappable for tests; real lookups go to the three public resolvers directly. */
@@ -874,10 +1057,14 @@ operations.push(
       "_domainkey delegated by NS (common on Infomaniak mail) means DKIM lives on those servers.",
     ],
     input: z.object(dns).strict(),
-    read: async (api, a) => {
-      const records = list(await dnsState(api, a)).map(object);
-      return { zone: a.zone, records: records.length, findings: auditRecords(records) };
-    },
+    read: async (api, a, principal) =>
+      dnsReport(
+        api,
+        a,
+        principal.operations.includes("dns.record.create") &&
+          principal.resources.zones[String(a.zone)]?.writable === true &&
+          principal.writes === "enabled",
+      ),
   }),
   reading({
     id: "dns.propagation",

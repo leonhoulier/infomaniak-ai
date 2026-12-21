@@ -1,0 +1,344 @@
+{
+  "catalogue_id": "api.3547fe74f4a891b33b93",
+  "source": "https://developer.infomaniak.com/docs/api/get/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
+  "operation": {
+    "method": "get",
+    "uri": "get/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
+    "path": "https://api.infomaniak.com/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
+    "meta": {
+      "tags": ["Mailboxes > Aliases"],
+      "summary": "List mailbox aliases",
+      "description": "Returns list of aliases for the mailbox specified",
+      "operationId": "Mail/ServicesListMailboxAliasesV2",
+      "parameters": [
+        {
+          "description": "The unique identifier (ID) of the mail hosting to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "integer"
+          },
+          "name": "service_mail",
+          "in": "path"
+        },
+        {
+          "description": "The username (that is the part before the @) of the email address you want to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "string"
+          },
+          "name": "mailbox",
+          "in": "path"
+        },
+        {
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "search",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": "search",
+          "in": "query"
+        },
+        {
+          "description": "*Optional* :  If you pass this parameter with the value `total`, then the response will be the number of items in the collection, instead of the items themselves.<br />\nPart of the `total` capacity\n",
+          "schema": {
+            "enum": ["total"],
+            "type": "string"
+          },
+          "name": "return",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the page number<br />\nPart of the `pagination` capacity\n",
+          "schema": {
+            "description": "*Optional parameter* that define the page number<br />\nPart of the `pagination` capacity\n",
+            "type": "integer",
+            "default": 1
+          },
+          "name": "page",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the number of items per page<br />\nPart of the `pagination` capacity\n",
+          "schema": {
+            "description": "*Optional parameter* that define the number of items per page<br />\nPart of the `pagination` capacity\n",
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": "per_page",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the field used for sorting<br />\nPart of the `sort` capacity\n",
+          "style": "form",
+          "explode": false,
+          "schema": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "name": "order_by",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the default sort order<br />\nPart of the `sort` capacity\n",
+          "schema": {
+            "enum": ["asc", "desc"],
+            "type": "string",
+            "default": "asc"
+          },
+          "name": "order",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the sorting order for a field<br />\nBy default **order** is used<br />\nPart of the `sort` capacity\n",
+          "style": "deepObject",
+          "explode": true,
+          "schema": {
+            "description": "*Optional parameter* that define the sorting order for a field<br />\nBy default **order** is used<br />\nPart of the `sort` capacity\n",
+            "type": "object",
+            "enum": ["asc", "desc"]
+          },
+          "name": "order_for",
+          "in": "query"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "title": "Generic response schema to be reused",
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "enum": ["success", "error", "asynchronous"],
+                        "type": "string",
+                        "description": "Result of the HTTP request",
+                        "required": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "title": "Alias",
+                          "x-ref": "Alias",
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "title": "address",
+                              "type": "string",
+                              "required": true
+                            },
+                            "status": {
+                              "title": "status",
+                              "enum": ["disabled", "enabled"],
+                              "type": "string",
+                              "description": "Status of the alias.<note><strong>disabled</strong>: The alias is disabled.</note><note><strong>enabled</strong>: The alias is activated.</note>",
+                              "required": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "total": {
+                        "type": "integer",
+                        "description": "Total number of items\nAdded when using query parameter `page`\n"
+                      },
+                      "page": {
+                        "type": "integer",
+                        "description": "Number of the current page\nAdded when using query parameter `page`\n"
+                      },
+                      "pages": {
+                        "type": "integer",
+                        "description": "Total number of pages\nAdded when using query parameter `page`\n"
+                      },
+                      "items_per_page": {
+                        "type": "integer",
+                        "description": "Number of items per page\nAdded when using query parameter `page`\n"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "x-version": 2,
+      "x-category": "Mail Services",
+      "x-subCategory": "Mailboxes > Aliases",
+      "x-visible": true,
+      "x-capabilities": [
+        {
+          "name": "countable",
+          "description": "Give the total number of records\n",
+          "values": []
+        },
+        {
+          "name": "paginable",
+          "description": "Group a request's items in pages and define which page you want to display\n",
+          "values": []
+        },
+        {
+          "name": "sortable",
+          "values": []
+        }
+      ],
+      "x-scopes": ["mail"],
+      "x-badges": [],
+      "x-paginable": true,
+      "x-sortable": true,
+      "x-auth-user": true,
+      "queryParameters": [
+        {
+          "style": "form",
+          "explode": true,
+          "schema": {
+            "title": "search",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": "search",
+          "in": "query"
+        },
+        {
+          "description": "*Optional* :  If you pass this parameter with the value `total`, then the response will be the number of items in the collection, instead of the items themselves.<br />\nPart of the `total` capacity\n",
+          "schema": {
+            "enum": ["total"],
+            "type": "string"
+          },
+          "name": "return",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the page number<br />\nPart of the `pagination` capacity\n",
+          "schema": {
+            "description": "*Optional parameter* that define the page number<br />\nPart of the `pagination` capacity\n",
+            "type": "integer",
+            "default": 1
+          },
+          "name": "page",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the number of items per page<br />\nPart of the `pagination` capacity\n",
+          "schema": {
+            "description": "*Optional parameter* that define the number of items per page<br />\nPart of the `pagination` capacity\n",
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": "per_page",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the field used for sorting<br />\nPart of the `sort` capacity\n",
+          "style": "form",
+          "explode": false,
+          "schema": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "name": "order_by",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the default sort order<br />\nPart of the `sort` capacity\n",
+          "schema": {
+            "enum": ["asc", "desc"],
+            "type": "string",
+            "default": "asc"
+          },
+          "name": "order",
+          "in": "query"
+        },
+        {
+          "description": "*Optional parameter* that define the sorting order for a field<br />\nBy default **order** is used<br />\nPart of the `sort` capacity\n",
+          "style": "deepObject",
+          "explode": true,
+          "schema": {
+            "description": "*Optional parameter* that define the sorting order for a field<br />\nBy default **order** is used<br />\nPart of the `sort` capacity\n",
+            "type": "object",
+            "enum": ["asc", "desc"]
+          },
+          "name": "order_for",
+          "in": "query"
+        }
+      ],
+      "pathParameters": [
+        {
+          "description": "The unique identifier (ID) of the mail hosting to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "integer"
+          },
+          "name": "service_mail",
+          "in": "path"
+        },
+        {
+          "description": "The username (that is the part before the @) of the email address you want to request.",
+          "required": true,
+          "style": "simple",
+          "explode": true,
+          "schema": {
+            "type": "string"
+          },
+          "name": "mailbox",
+          "in": "path"
+        }
+      ],
+      "headerParameters": [],
+      "x-codeSamples": [
+        {
+          "lang": "Curl",
+          "label": "Curl",
+          "source": "curl -G \\\n -H \"Authorization: Bearer YOUR-TOKEN-HERE\" \\\n -H \"Content-Type: application/json\" \\\n'https://api.infomaniak.com/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases'\n"
+        }
+      ],
+      "x-is-beta": false,
+      "x-is-public-cloud": false
+    }
+  }
+}

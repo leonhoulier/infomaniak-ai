@@ -4,13 +4,16 @@ The primary public connection uses one shared hosted `/mcp` URL. Every customer
 connects their own Infomaniak account through private browser consent in a
 supported AI app, without an operator invitation, VPS, SSH access or local
 installation. ChatGPT, Claude web and Grok web have connection guides.
-Use `https://infomaniak-mcp.com/mcp` with OAuth and dynamic client
-registration. The public pilot is live; native app compatibility remains
+Use `https://infomaniak-mcp.com/mcp` with OAuth and either dynamic client
+registration or a supported client metadata document. The public pilot is live; native app compatibility remains
 listed with its tested version at [client evidence](https://infomaniak-mcp.com/clients).
+Choose **List services** for inventory or **Inspect a domain** to check DNS,
+websites and backup settings on named resources. **Prepare changes** allows
+previews for the resources you select. Review each plan before confirming.
 See [hosted onboarding and deployment](hosted.md).
 
-For the hosted plugin, import `infomaniak-plugin-portable-0.3.3.zip` in a compatible
-plugin host. The OpenAI-specific archive is `infomaniak-plugin-openai-0.3.3.zip`.
+For the hosted plugin, import `infomaniak-plugin-portable-0.4.0.zip` in a compatible
+plugin host. The OpenAI-specific archive is `infomaniak-plugin-openai-0.4.0.zip`.
 Claude's plugin uploader uses the portable ZIP and its included Claude metadata.
 Complete OAuth in the browser; the hosted plugin has no API-token settings field.
 Archive import, account connection and a successful model-driven tool call are

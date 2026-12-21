@@ -8,8 +8,8 @@
     {
       "name": "infomaniak",
       "source": "./plugins/infomaniak",
-      "description": "Manage Infomaniak DNS, mail settings and VPS apps through the hosted MCP.",
-      "version": "0.3.8"
+      "description": "Check Infomaniak DNS, websites and S3 backups. Manage mail, DNS and VPS apps with approval. Independent and open source.",
+      "version": "0.4.0"
     }
   ],
   "description": "Independent Infomaniak workflows and hosted MCP access for AI coding tools."

@@ -1,19 +1,19 @@
 {
   "source": "https://developer.infomaniak.com/docs/api",
-  "checked_at": "2026-10-20",
-  "sha256": "82f8ed632d7ebb7564253a2623ab71d8f2f75c3ee4112717253c52e051872b25",
+  "checked_at": "2026-12-21",
+  "sha256": "e6c16b9caa5d2552f2103d73e1ebd7f31f6080f06deed1a2d64de1ae8bc21e13",
   "operations": [
     {
       "id": "api.ae67b9aefbce60f7cf6f",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/1/ai",
-      "summary": "List all your LLM API",
+      "summary": "List all products",
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/ai"
     },
     {
       "id": "api.3f2e14710310b9d38710",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/1/ai/models",
       "summary": "List models",
@@ -21,7 +21,7 @@
     },
     {
       "id": "api.2690b8b449bb8525fe2a",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/1/ai/{product_id}/consumptions",
       "summary": "List all consumptions",
@@ -29,7 +29,7 @@
     },
     {
       "id": "api.0ea38bb5730a32e8755a",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "POST",
       "path": "/1/ai/{product_id}/images/generations/photo_maker",
       "summary": "Customizing Realistic Human Photos",
@@ -37,23 +37,15 @@
     },
     {
       "id": "api.05f2c0f98ba0d370ce9d",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "POST",
       "path": "/1/ai/{product_id}/openai/audio/transcriptions",
       "summary": "Create transcription",
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/ai/{product_id}/openai/audio/transcriptions"
     },
     {
-      "id": "api.2e5fa37765b7c2f3db08",
-      "product": "AI Tools",
-      "method": "POST",
-      "path": "/1/ai/{product_id}/openai/chat/completions",
-      "summary": "Create chat completion (deprecated)",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/ai/{product_id}/openai/chat/completions"
-    },
-    {
       "id": "api.3138ebd097279bb82ac8",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "POST",
       "path": "/1/ai/{product_id}/openai/images/generations",
       "summary": "Create image",
@@ -61,23 +53,15 @@
     },
     {
       "id": "api.bf36b774cbc9f36978b9",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/1/ai/{product_id}/openai/models",
       "summary": "List models (deprecated)",
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/ai/{product_id}/openai/models"
     },
     {
-      "id": "api.cff0777846f57fe3eaca",
-      "product": "AI Tools",
-      "method": "POST",
-      "path": "/1/ai/{product_id}/openai/v1/embeddings",
-      "summary": "Create embeddings (deprecated)",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/ai/{product_id}/openai/v1/embeddings"
-    },
-    {
       "id": "api.dcb5d51d58d35f201315",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/1/ai/{product_id}/results/{batch_id}",
       "summary": "Get the result of an async model batch",
@@ -85,7 +69,7 @@
     },
     {
       "id": "api.324bc7cd84a83f453b5c",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/1/ai/{product_id}/results/{batch_id}/download",
       "summary": "Download the output result of an async model batch",
@@ -93,7 +77,7 @@
     },
     {
       "id": "api.5c80c2191a39cdd18ae4",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "POST",
       "path": "/2/ai/{product_id}/anthropic/v1/messages",
       "summary": "Create message",
@@ -101,7 +85,7 @@
     },
     {
       "id": "api.5bb925476ff5a4f15d58",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/2/ai/{product_id}/anthropic/v1/models",
       "summary": "List models",
@@ -109,7 +93,7 @@
     },
     {
       "id": "api.79b0a9a0b1b4f4a8cff0",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/2/ai/{product_id}/cohere/v1/models",
       "summary": "List models",
@@ -117,7 +101,7 @@
     },
     {
       "id": "api.7c30257eb55851ce2827",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "POST",
       "path": "/2/ai/{product_id}/cohere/v2/rerank",
       "summary": "Create rerankings",
@@ -125,7 +109,7 @@
     },
     {
       "id": "api.415ecbf94700f8d0b3ae",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "POST",
       "path": "/2/ai/{product_id}/openai/v1/chat/completions",
       "summary": "Create chat completion",
@@ -133,7 +117,7 @@
     },
     {
       "id": "api.aec24835b5299ce355d2",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "POST",
       "path": "/2/ai/{product_id}/openai/v1/completions",
       "summary": "Create completion",
@@ -141,7 +125,7 @@
     },
     {
       "id": "api.db16abfff71e9cfcf53e",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "POST",
       "path": "/2/ai/{product_id}/openai/v1/embeddings",
       "summary": "Create embeddings",
@@ -149,7 +133,7 @@
     },
     {
       "id": "api.d8c027605d7465fab693",
-      "product": "AI Tools",
+      "product": "AI Services",
       "method": "GET",
       "path": "/2/ai/{product_id}/openai/v1/models",
       "summary": "List models",
@@ -356,6 +340,30 @@
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/accounts/{account}/invitations/{invitation}/mailbox/{mail_id}"
     },
     {
+      "id": "api.3a78a8c887a57fe9bc0d",
+      "product": "Core Resources",
+      "method": "GET",
+      "path": "/1/accounts/{account}/ksuite/teams/users-teams",
+      "summary": "List Team User Roles",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/accounts/{account}/ksuite/teams/users-teams"
+    },
+    {
+      "id": "api.a21514e4e65b0ad4f98b",
+      "product": "Core Resources",
+      "method": "POST",
+      "path": "/1/accounts/{account}/products/assignments",
+      "summary": "List Teams by Assignments",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/accounts/{account}/products/assignments"
+    },
+    {
+      "id": "api.ba96a11d2e7ef770af26",
+      "product": "Core Resources",
+      "method": "GET",
+      "path": "/1/accounts/{account}/products/{product}",
+      "summary": "Display a product",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/accounts/{account}/products/{product}"
+    },
+    {
       "id": "api.5ba130971746a3720579",
       "product": "Core Resources",
       "method": "POST",
@@ -418,6 +426,22 @@
       "path": "/1/accounts/{account}/teams/{team}",
       "summary": "Update a Team",
       "documentation": "https://developer.infomaniak.com/docs/api/patch/1/accounts/{account}/teams/{team}"
+    },
+    {
+      "id": "api.146cccbd20a93ec4d698",
+      "product": "Core Resources",
+      "method": "DELETE",
+      "path": "/1/accounts/{account}/teams/{team}/assignments",
+      "summary": "Remove Assignment from Team",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/accounts/{account}/teams/{team}/assignments"
+    },
+    {
+      "id": "api.e324122583ba26ba2d75",
+      "product": "Core Resources",
+      "method": "POST",
+      "path": "/1/accounts/{account}/teams/{team}/assignments",
+      "summary": "Add Assignment to Team",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/accounts/{account}/teams/{team}/assignments"
     },
     {
       "id": "api.292212098299dea4592f",
@@ -692,14 +716,6 @@
       "documentation": "https://developer.infomaniak.com/docs/api/put/2/profile/ksuites/mailboxes/{mailbox_id}/update_password"
     },
     {
-      "id": "api.d52926566efe6946a361",
-      "product": "Core Resources",
-      "method": "GET",
-      "path": "/2/profile/logs",
-      "summary": "List activity logs",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/2/profile/logs"
-    },
-    {
       "id": "api.dfa746107042b176eb9b",
       "product": "Core Resources",
       "method": "GET",
@@ -730,6 +746,62 @@
       "path": "/2/domains/accounts/{account}/check",
       "summary": "Check Domain",
       "documentation": "https://developer.infomaniak.com/docs/api/post/2/domains/accounts/{account}/check"
+    },
+    {
+      "id": "api.a2df78dae98259d0cce6",
+      "product": "Domain & Zone",
+      "method": "GET",
+      "path": "/2/domains/accounts/{account}/contacts",
+      "summary": "List Contacts",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/domains/accounts/{account}/contacts"
+    },
+    {
+      "id": "api.1d83d51f0b0172603767",
+      "product": "Domain & Zone",
+      "method": "POST",
+      "path": "/2/domains/accounts/{account}/contacts",
+      "summary": "Create Contact",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/domains/accounts/{account}/contacts"
+    },
+    {
+      "id": "api.83b18a76009aa3d71583",
+      "product": "Domain & Zone",
+      "method": "POST",
+      "path": "/2/domains/accounts/{account}/contacts/emails/verifications",
+      "summary": "Create Email Contact Verification Request",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/domains/accounts/{account}/contacts/emails/verifications"
+    },
+    {
+      "id": "api.553ca892bfbc745a53a9",
+      "product": "Domain & Zone",
+      "method": "POST",
+      "path": "/2/domains/accounts/{account}/contacts/emails/verifications/{uuid}/resend",
+      "summary": "Resend Email Contact Verification Request",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/domains/accounts/{account}/contacts/emails/verifications/{uuid}/resend"
+    },
+    {
+      "id": "api.da006a93b90f05b2cd40",
+      "product": "Domain & Zone",
+      "method": "POST",
+      "path": "/2/domains/accounts/{account}/contacts/emails/verifications/{uuid}/verify",
+      "summary": "Verify Email Contact Verification Request",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/domains/accounts/{account}/contacts/emails/verifications/{uuid}/verify"
+    },
+    {
+      "id": "api.cf4ade5cb050abe3d749",
+      "product": "Domain & Zone",
+      "method": "POST",
+      "path": "/2/domains/accounts/{account}/contacts/phones/verifications",
+      "summary": "Create Phone Contact Verification Request",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/domains/accounts/{account}/contacts/phones/verifications"
+    },
+    {
+      "id": "api.624f97421269676f57dd",
+      "product": "Domain & Zone",
+      "method": "PUT",
+      "path": "/2/domains/accounts/{account}/contacts/{contact}",
+      "summary": "Update Contact",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/2/domains/accounts/{account}/contacts/{contact}"
     },
     {
       "id": "api.1c0517956f1077ee8489",
@@ -1092,6 +1164,46 @@
       "documentation": "https://developer.infomaniak.com/docs/api/patch/2/etickets/ticket"
     },
     {
+      "id": "api.88d7a19519bacf1ec4b7",
+      "product": "Hosting",
+      "method": "GET",
+      "path": "/1/web_hostings/sites",
+      "summary": "List account sites",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/web_hostings/sites"
+    },
+    {
+      "id": "api.8400b962729a02cb392f",
+      "product": "Hosting",
+      "method": "GET",
+      "path": "/1/web_hostings/{web_hosting_id}",
+      "summary": "Show web hosting",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/web_hostings/{web_hosting_id}"
+    },
+    {
+      "id": "api.366979853418d23900ae",
+      "product": "Hosting",
+      "method": "DELETE",
+      "path": "/1/web_hostings/{web_hosting_id}/sites/{site_id}",
+      "summary": "Delete site",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/web_hostings/{web_hosting_id}/sites/{site_id}"
+    },
+    {
+      "id": "api.4b7e463bf279cb3ed098",
+      "product": "Hosting",
+      "method": "GET",
+      "path": "/1/web_hostings/{web_hosting_id}/sites/{site_id}",
+      "summary": "Show site",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/web_hostings/{web_hosting_id}/sites/{site_id}"
+    },
+    {
+      "id": "api.f28eb7d7c95321c4ee2d",
+      "product": "Hosting",
+      "method": "PATCH",
+      "path": "/1/web_hostings/{web_hosting_id}/sites/{site_id}",
+      "summary": "Update site",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/web_hostings/{web_hosting_id}/sites/{site_id}"
+    },
+    {
       "id": "api.29fa66c663d62abc0671",
       "product": "Mail Services",
       "method": "DELETE",
@@ -1132,20 +1244,20 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/accesses/webmail"
     },
     {
-      "id": "api.3b6ed0822cbe704eca36",
+      "id": "api.53f6c79a2cc39a7604ad",
       "product": "Mail Services",
       "method": "GET",
-      "path": "/1/mail_hostings/accesses/webmail/accounts/{account_id}/teams/{team_id}",
+      "path": "/1/mail_hostings/accesses/webmail/accounts/{account}/teams/{team_id}",
       "summary": "List of team accesses for a team",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/accesses/webmail/accounts/{account_id}/teams/{team_id}"
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/accesses/webmail/accounts/{account}/teams/{team_id}"
     },
     {
-      "id": "api.67c04fcf463614d22570",
+      "id": "api.d5cf1cbef1cdd21d9c3a",
       "product": "Mail Services",
       "method": "GET",
-      "path": "/1/mail_hostings/accesses/webmail/accounts/{account_id}/users/{user_id}",
+      "path": "/1/mail_hostings/accesses/webmail/accounts/{account}/users/{user_id}",
       "summary": "List of accesses for an account and a user",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/accesses/webmail/accounts/{account_id}/users/{user_id}"
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/accesses/webmail/accounts/{account}/users/{user_id}"
     },
     {
       "id": "api.c338817b14ac23dc0f1d",
@@ -1162,6 +1274,14 @@
       "path": "/1/mail_hostings/accesses/webmail/mailboxes/{mailbox_id}/set_primary",
       "summary": "Set Primary Mailbox",
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/accesses/webmail/mailboxes/{mailbox_id}/set_primary"
+    },
+    {
+      "id": "api.c6716f0a211db9241a13",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/mailboxes/permissions/check",
+      "summary": "Check right on several mailboxes",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/mailboxes/permissions/check"
     },
     {
       "id": "api.9ad0481628775b98273f",
@@ -1260,14 +1380,6 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes"
     },
     {
-      "id": "api.c698d54a0bf151dcd3c5",
-      "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes",
-      "summary": "Add a mailbox",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/mailboxes"
-    },
-    {
       "id": "api.176c64786bbcec4da4ef",
       "product": "Mail Services",
       "method": "DELETE",
@@ -1282,22 +1394,6 @@
       "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}",
       "summary": "Display a mailbox",
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}"
-    },
-    {
-      "id": "api.820da7caf345b1290b2d",
-      "product": "Mail Services",
-      "method": "PATCH",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}",
-      "summary": "Update a mailbox",
-      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}"
-    },
-    {
-      "id": "api.236c0441e1d7bcf92afb",
-      "product": "Mail Services",
-      "method": "PUT",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}",
-      "summary": "Update a mailbox",
-      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}"
     },
     {
       "id": "api.d3a66f7dd8fc2d54aceb",
@@ -1532,14 +1628,6 @@
       "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/forwarding_addresses/{redirect_addresses}"
     },
     {
-      "id": "api.fd6fa4e5899ed37a8b40",
-      "product": "Mail Services",
-      "method": "DELETE",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/invitations/{key}",
-      "summary": "Delete an invitation",
-      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/invitations/{key}"
-    },
-    {
       "id": "api.40be0ddf3c8e346c7631",
       "product": "Mail Services",
       "method": "PATCH",
@@ -1548,76 +1636,44 @@
       "documentation": "https://developer.infomaniak.com/docs/api/patch/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/invitations/{key}"
     },
     {
-      "id": "api.9a295b2198723ecd4f7a",
+      "id": "api.d405b2ebb4d4fac93ea3",
       "product": "Mail Services",
       "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures",
-      "summary": "List all Signatures",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures"
+      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/has_access",
+      "summary": "Check if you have access to the logs",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/has_access"
     },
     {
-      "id": "api.99768c7c569f7d27e7f8",
+      "id": "api.bf10cd6084071402b990",
       "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures",
-      "summary": "Create signature",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures"
+      "method": "PUT",
+      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/request_access",
+      "summary": "Request access to log",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/request_access"
     },
     {
-      "id": "api.013633f76a3b9c445f90",
+      "id": "api.15b02e6a2f0f5efb8744",
       "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/set_defaults",
-      "summary": "Set default signature",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/set_defaults"
+      "method": "PUT",
+      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/request_access_freemail",
+      "summary": "Request access to log",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/request_access_freemail"
     },
     {
-      "id": "api.bf97d428c2e6eed036f3",
-      "product": "Mail Services",
-      "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/templates",
-      "summary": "List templates",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/templates"
-    },
-    {
-      "id": "api.6599a6187debb98b250e",
+      "id": "api.49842d98bb9efad72d29",
       "product": "Mail Services",
       "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/templates/{signature_template}",
-      "summary": "Show one template",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/templates/{signature_template}"
+      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/{way}",
+      "summary": "Get logs",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/{way}"
     },
     {
-      "id": "api.cff7327c486c65bc46d1",
-      "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/upload",
-      "summary": "Upload image",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/upload"
-    },
-    {
-      "id": "api.b4433a67d9e4c76cc47d",
-      "product": "Mail Services",
-      "method": "DELETE",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/{signature}",
-      "summary": "Delete a signature",
-      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/{signature}"
-    },
-    {
-      "id": "api.e733415cea9adb1e5a66",
+      "id": "api.30d40e7a1fb7f96b82ae",
       "product": "Mail Services",
       "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/{signature}",
-      "summary": "Show a signature",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/{signature}"
-    },
-    {
-      "id": "api.1dfedcd4fd862483acb7",
-      "product": "Mail Services",
-      "method": "PATCH",
-      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/{signature}",
-      "summary": "Update a specific signature",
-      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/signatures/{signature}"
+      "path": "/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/{way}/{message_id}",
+      "summary": "Get log status",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/logs/{way}/{message_id}"
     },
     {
       "id": "api.72529a6cf82cedc97232",
@@ -1716,174 +1772,6 @@
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}/subscribers/import"
     },
     {
-      "id": "api.0143d655fc52ed5a9ed5",
-      "product": "Mail Services",
-      "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/preferences",
-      "summary": "List preferences",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/preferences"
-    },
-    {
-      "id": "api.3199c72662acb05c8200",
-      "product": "Mail Services",
-      "method": "PATCH",
-      "path": "/1/mail_hostings/{mail_hosting_id}/preferences",
-      "summary": "Update preferences",
-      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/mail_hostings/{mail_hosting_id}/preferences"
-    },
-    {
-      "id": "api.6e129261ef77740da5ee",
-      "product": "Mail Services",
-      "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections",
-      "summary": "List redirections",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/redirections"
-    },
-    {
-      "id": "api.b771966a77c1f99b68c4",
-      "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections",
-      "summary": "Create redirection",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/redirections"
-    },
-    {
-      "id": "api.6180a9302a3d498dd0ef",
-      "product": "Mail Services",
-      "method": "DELETE",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}",
-      "summary": "Delete redirection",
-      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}"
-    },
-    {
-      "id": "api.09693a62ea4ba95d7db5",
-      "product": "Mail Services",
-      "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}",
-      "summary": "Show details",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}"
-    },
-    {
-      "id": "api.308d1a0061da11727b51",
-      "product": "Mail Services",
-      "method": "PUT",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}",
-      "summary": "Update redirection",
-      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}"
-    },
-    {
-      "id": "api.73f0b052dc578d0c9a15",
-      "product": "Mail Services",
-      "method": "PUT",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/enable",
-      "summary": "Enable redirection",
-      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/enable"
-    },
-    {
-      "id": "api.02ac2158c0332853228e",
-      "product": "Mail Services",
-      "method": "PUT",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/send-confirmation-requests",
-      "summary": "Send confirmation request",
-      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/send-confirmation-requests"
-    },
-    {
-      "id": "api.3c08a6bd401a60a3dcc3",
-      "product": "Mail Services",
-      "method": "DELETE",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/targets",
-      "summary": "Remove a target",
-      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/targets"
-    },
-    {
-      "id": "api.01b02ba943fadb0b0d44",
-      "product": "Mail Services",
-      "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/targets",
-      "summary": "Get all targets",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/targets"
-    },
-    {
-      "id": "api.76c5d16bfcec7662c040",
-      "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/targets",
-      "summary": "Add new target",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/targets"
-    },
-    {
-      "id": "api.798bfae33240bbfd60a6",
-      "product": "Mail Services",
-      "method": "PUT",
-      "path": "/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/targets/{target_id}/resend-confirmation-request",
-      "summary": "Resend confirmation email",
-      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{mail_hosting_id}/redirections/{redirection_id}/targets/{target_id}/resend-confirmation-request"
-    },
-    {
-      "id": "api.cc18fa9df9c538fa6854",
-      "product": "Mail Services",
-      "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/signatures/templates",
-      "summary": "List all Templates",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/signatures/templates"
-    },
-    {
-      "id": "api.73efed8219076c9338e8",
-      "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/signatures/templates",
-      "summary": "Create a template",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/signatures/templates"
-    },
-    {
-      "id": "api.1ddec912ac02c13a5ac2",
-      "product": "Mail Services",
-      "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/signatures/templates/default",
-      "summary": "Show default",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/signatures/templates/default"
-    },
-    {
-      "id": "api.c62daf07f6dcb5c0c2bf",
-      "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/signatures/templates/upload",
-      "summary": "Upload image",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/signatures/templates/upload"
-    },
-    {
-      "id": "api.245b2d225bb8a768954a",
-      "product": "Mail Services",
-      "method": "DELETE",
-      "path": "/1/mail_hostings/{mail_hosting_id}/signatures/templates/{signature_template}",
-      "summary": "Delete",
-      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{mail_hosting_id}/signatures/templates/{signature_template}"
-    },
-    {
-      "id": "api.bd7eb78482dd5498de4b",
-      "product": "Mail Services",
-      "method": "GET",
-      "path": "/1/mail_hostings/{mail_hosting_id}/signatures/templates/{signature_template}",
-      "summary": "Show a signature template",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{mail_hosting_id}/signatures/templates/{signature_template}"
-    },
-    {
-      "id": "api.955d5e1e9902c4b1bc61",
-      "product": "Mail Services",
-      "method": "PUT",
-      "path": "/1/mail_hostings/{mail_hosting_id}/signatures/templates/{signature_template}",
-      "summary": "Update",
-      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{mail_hosting_id}/signatures/templates/{signature_template}"
-    },
-    {
-      "id": "api.6bde9bc699480c9c5601",
-      "product": "Mail Services",
-      "method": "POST",
-      "path": "/1/mail_hostings/{mail_hosting_id}/signatures/templates/{signature_template}/create_signatures",
-      "summary": "Create a signature for all users",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{mail_hosting_id}/signatures/templates/{signature_template}/create_signatures"
-    },
-    {
       "id": "api.a0958c535f41d5973229",
       "product": "Mail Services",
       "method": "GET",
@@ -1900,6 +1788,22 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/accounts"
     },
     {
+      "id": "api.075c198f685ff1fac848",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/addresses",
+      "summary": "List all accounts of a mail service, paginated by cursor",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/addresses"
+    },
+    {
+      "id": "api.e685605c5e10dcbc3feb",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/addresses/export",
+      "summary": "Export all accounts of a mail service as CSV, streamed while paginating Elasticsearch",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/addresses/export"
+    },
+    {
       "id": "api.00258547ff598ed56b26",
       "product": "Mail Services",
       "method": "GET",
@@ -1914,6 +1818,14 @@
       "path": "/1/mail_hostings/{service_mail}/diagnostic/dkim/rotate",
       "summary": "Rotate Dkim",
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/diagnostic/dkim/rotate"
+    },
+    {
+      "id": "api.015f254d38b97360163c",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes",
+      "summary": "Add a mailbox",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/mailboxes"
     },
     {
       "id": "api.f31d343665ba3fa48969",
@@ -2004,6 +1916,14 @@
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/mailboxes/{mailbox_name}/accesses/webmail/invitations"
     },
     {
+      "id": "api.aa4e774a3860356c44d4",
+      "product": "Mail Services",
+      "method": "DELETE",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox_name}/accesses/webmail/invitations/{invitation_webmail}",
+      "summary": "Delete invitation",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{service_mail}/mailboxes/{mailbox_name}/accesses/webmail/invitations/{invitation_webmail}"
+    },
+    {
       "id": "api.04cce76f8dfcc4124935",
       "product": "Mail Services",
       "method": "POST",
@@ -2084,12 +2004,676 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/mailboxes/{mailbox_name}/accesses/webmail/users/{user_id}/team_accesses"
     },
     {
+      "id": "api.f92d535ce655d9f1de29",
+      "product": "Mail Services",
+      "method": "PATCH",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}",
+      "summary": "Update a mailbox",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/mail_hostings/{service_mail}/mailboxes/{mailbox}"
+    },
+    {
+      "id": "api.00aeb6542a3c1e51f694",
+      "product": "Mail Services",
+      "method": "PUT",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}",
+      "summary": "Update a mailbox",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{service_mail}/mailboxes/{mailbox}"
+    },
+    {
+      "id": "api.742799c33db3381993ce",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets",
+      "summary": "List all email snippets",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets"
+    },
+    {
+      "id": "api.ba6b747c4850aae09fe0",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets",
+      "summary": "Create an email snippet",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets"
+    },
+    {
+      "id": "api.3b6a342218d2aeed3520",
+      "product": "Mail Services",
+      "method": "DELETE",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets/{email_snippet}",
+      "summary": "Delete an email snippet",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets/{email_snippet}"
+    },
+    {
+      "id": "api.b71fa4793899b4e9bdbd",
+      "product": "Mail Services",
+      "method": "PATCH",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets/{email_snippet}",
+      "summary": "Update an email snippet",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets/{email_snippet}"
+    },
+    {
+      "id": "api.045d50437aa617fd4a6c",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets/{email_snippet}/usages",
+      "summary": "Record email snippet usage",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email-snippets/{email_snippet}/usages"
+    },
+    {
       "id": "api.b6152626b24fdcb6d9c9",
       "product": "Mail Services",
       "method": "GET",
       "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email_imports",
       "summary": "List email imports",
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/email_imports"
+    },
+    {
+      "id": "api.387fe61eec6736ab73de",
+      "product": "Mail Services",
+      "method": "DELETE",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/invitations/{invitation_webmail}",
+      "summary": "Delete invitation",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/invitations/{invitation_webmail}"
+    },
+    {
+      "id": "api.59a17cd4523eb559dc1b",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures",
+      "summary": "List all Signatures",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures"
+    },
+    {
+      "id": "api.06de2abe6c8e5d5fcdcb",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures",
+      "summary": "Create signature",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures"
+    },
+    {
+      "id": "api.4c58cc64e6105c7a8906",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/set_defaults",
+      "summary": "Set default signature",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/set_defaults"
+    },
+    {
+      "id": "api.fcf98e9578238f956c5c",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/templates",
+      "summary": "List templates",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/templates"
+    },
+    {
+      "id": "api.d010a3516afd419846d6",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/templates/{signature_template}",
+      "summary": "Show one template",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/templates/{signature_template}"
+    },
+    {
+      "id": "api.66303ade0e17e2607edf",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/upload",
+      "summary": "Upload image",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/upload"
+    },
+    {
+      "id": "api.764dac09a184e7e3e7bf",
+      "product": "Mail Services",
+      "method": "DELETE",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}",
+      "summary": "Delete a signature",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}"
+    },
+    {
+      "id": "api.42c060cf013c2705912c",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}",
+      "summary": "Show a signature",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}"
+    },
+    {
+      "id": "api.049a2f21e07968ab7f13",
+      "product": "Mail Services",
+      "method": "PATCH",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}",
+      "summary": "Update a specific signature",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}"
+    },
+    {
+      "id": "api.bffde8e47b96fb497705",
+      "product": "Mail Services",
+      "method": "PUT",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}",
+      "summary": "Update a specific signature",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}"
+    },
+    {
+      "id": "api.5458dbe8349308e4cede",
+      "product": "Mail Services",
+      "method": "PUT",
+      "path": "/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}/verify",
+      "summary": "Update the specified signature",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{service_mail}/mailboxes/{mailbox}/signatures/{signature}/verify"
+    },
+    {
+      "id": "api.e206bcc0585dc593b0a2",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/preferences",
+      "summary": "List preferences",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/preferences"
+    },
+    {
+      "id": "api.e5dca8fe6fafdd4ec4b0",
+      "product": "Mail Services",
+      "method": "PATCH",
+      "path": "/1/mail_hostings/{service_mail}/preferences",
+      "summary": "Update preferences",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/mail_hostings/{service_mail}/preferences"
+    },
+    {
+      "id": "api.876a08414d58a869ce4a",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/redirections",
+      "summary": "List redirections",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/redirections"
+    },
+    {
+      "id": "api.d9d1d613c55857051448",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/redirections",
+      "summary": "Create redirection",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/redirections"
+    },
+    {
+      "id": "api.daee20031b87e00ec5ed",
+      "product": "Mail Services",
+      "method": "DELETE",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}",
+      "summary": "Delete redirection",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{service_mail}/redirections/{redirection_id}"
+    },
+    {
+      "id": "api.227512269f4551dca53b",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}",
+      "summary": "Show details",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/redirections/{redirection_id}"
+    },
+    {
+      "id": "api.b530a55af87ba014a5d7",
+      "product": "Mail Services",
+      "method": "PUT",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}",
+      "summary": "Update redirection",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{service_mail}/redirections/{redirection_id}"
+    },
+    {
+      "id": "api.e248b15a7cabf14e93a2",
+      "product": "Mail Services",
+      "method": "PUT",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}/enable",
+      "summary": "Enable redirection",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{service_mail}/redirections/{redirection_id}/enable"
+    },
+    {
+      "id": "api.0a7698bff56967833fd4",
+      "product": "Mail Services",
+      "method": "PUT",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}/send-confirmation-requests",
+      "summary": "Send confirmation request",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{service_mail}/redirections/{redirection_id}/send-confirmation-requests"
+    },
+    {
+      "id": "api.6e5e129936ff46d9bb6f",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets",
+      "summary": "Get all targets",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets"
+    },
+    {
+      "id": "api.1f4fc200d2f57a5861f0",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets",
+      "summary": "Add new target",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets"
+    },
+    {
+      "id": "api.e68f1201e8cd7e6b60c5",
+      "product": "Mail Services",
+      "method": "DELETE",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets/{redirection_target_id}",
+      "summary": "Remove a target",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets/{redirection_target_id}"
+    },
+    {
+      "id": "api.c026d386c7fe66b71322",
+      "product": "Mail Services",
+      "method": "PUT",
+      "path": "/1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets/{target_id}/resend-confirmation-request",
+      "summary": "Resend confirmation email",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets/{target_id}/resend-confirmation-request"
+    },
+    {
+      "id": "api.cc522c793d58d47b7df5",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/signatures/templates",
+      "summary": "List all Templates",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/signatures/templates"
+    },
+    {
+      "id": "api.b7a4fd3b1667d9ccea27",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/signatures/templates",
+      "summary": "Create a template",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/signatures/templates"
+    },
+    {
+      "id": "api.a289f7a29bb276c0ea9e",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/signatures/templates/default",
+      "summary": "Show default",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/signatures/templates/default"
+    },
+    {
+      "id": "api.0943ca021d321bbce4a2",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/signatures/templates/upload",
+      "summary": "Upload image",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/signatures/templates/upload"
+    },
+    {
+      "id": "api.fb531362922fabe8fc91",
+      "product": "Mail Services",
+      "method": "DELETE",
+      "path": "/1/mail_hostings/{service_mail}/signatures/templates/{signature_template}",
+      "summary": "Delete",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/mail_hostings/{service_mail}/signatures/templates/{signature_template}"
+    },
+    {
+      "id": "api.4659ca2fd4b3d17c9888",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/1/mail_hostings/{service_mail}/signatures/templates/{signature_template}",
+      "summary": "Show a signature template",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/mail_hostings/{service_mail}/signatures/templates/{signature_template}"
+    },
+    {
+      "id": "api.ac0bd4adc1221024c343",
+      "product": "Mail Services",
+      "method": "PUT",
+      "path": "/1/mail_hostings/{service_mail}/signatures/templates/{signature_template}",
+      "summary": "Update",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/mail_hostings/{service_mail}/signatures/templates/{signature_template}"
+    },
+    {
+      "id": "api.507db7c590f04c022916",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/1/mail_hostings/{service_mail}/signatures/templates/{signature_template}/create_signatures",
+      "summary": "Create a signature for all users",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/mail_hostings/{service_mail}/signatures/templates/{signature_template}/create_signatures"
+    },
+    {
+      "id": "api.3547fe74f4a891b33b93",
+      "product": "Mail Services",
+      "method": "GET",
+      "path": "/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
+      "summary": "List mailbox aliases",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases"
+    },
+    {
+      "id": "api.b4a08c6303ebcf0f3a45",
+      "product": "Mail Services",
+      "method": "POST",
+      "path": "/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases",
+      "summary": "Create mailbox aliases",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases"
+    },
+    {
+      "id": "api.157fd7b7adf044fa818a",
+      "product": "Mail Services",
+      "method": "DELETE",
+      "path": "/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases/{alias}",
+      "summary": "Delete mailbox aliases",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases/{alias}"
+    },
+    {
+      "id": "api.4df485690f931bb8d230",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/accounts/{account}/converters",
+      "summary": "List converters",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/accounts/{account}/converters"
+    },
+    {
+      "id": "api.bb799a638a779989225a",
+      "product": "Media Conversion",
+      "method": "DELETE",
+      "path": "/1/public_clouds/media_conversion/callbacks/{callback}",
+      "summary": "Delete callback",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/media_conversion/callbacks/{callback}"
+    },
+    {
+      "id": "api.452a889a48e9a695aadc",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/callbacks/{callback}",
+      "summary": "Show callback",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/callbacks/{callback}"
+    },
+    {
+      "id": "api.4ce0130f6dcaa0bde97d",
+      "product": "Media Conversion",
+      "method": "PATCH",
+      "path": "/1/public_clouds/media_conversion/callbacks/{callback}",
+      "summary": "Update callback",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/public_clouds/media_conversion/callbacks/{callback}"
+    },
+    {
+      "id": "api.d2bfffe56978a9f91296",
+      "product": "Media Conversion",
+      "method": "PUT",
+      "path": "/1/public_clouds/media_conversion/callbacks/{callback}",
+      "summary": "Update callback",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/public_clouds/media_conversion/callbacks/{callback}"
+    },
+    {
+      "id": "api.b017762661fd8085865d",
+      "product": "Media Conversion",
+      "method": "DELETE",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}",
+      "summary": "Delete converter",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/media_conversion/converters/{converter}"
+    },
+    {
+      "id": "api.bca89f0d1e454a78ad9a",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}",
+      "summary": "Show converter",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/converters/{converter}"
+    },
+    {
+      "id": "api.7458d007ada188c4886b",
+      "product": "Media Conversion",
+      "method": "PATCH",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}",
+      "summary": "Update converter",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/public_clouds/media_conversion/converters/{converter}"
+    },
+    {
+      "id": "api.058bf5bc416e4c19913f",
+      "product": "Media Conversion",
+      "method": "PUT",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}",
+      "summary": "Update converter",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/public_clouds/media_conversion/converters/{converter}"
+    },
+    {
+      "id": "api.df359ed97d6fe9a5e573",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/callbacks",
+      "summary": "List callbacks",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/converters/{converter}/callbacks"
+    },
+    {
+      "id": "api.0e9ee6284616ba5eb3ef",
+      "product": "Media Conversion",
+      "method": "POST",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/callbacks",
+      "summary": "Create callback",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/media_conversion/converters/{converter}/callbacks"
+    },
+    {
+      "id": "api.ed80f70768c7da263c23",
+      "product": "Media Conversion",
+      "method": "DELETE",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/output_groups",
+      "summary": "Delete output groups in bulk",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/media_conversion/converters/{converter}/output_groups"
+    },
+    {
+      "id": "api.e9281757abe8ae010179",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/output_groups",
+      "summary": "List output groups",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/converters/{converter}/output_groups"
+    },
+    {
+      "id": "api.546f7903069e3a8f0889",
+      "product": "Media Conversion",
+      "method": "POST",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/output_groups",
+      "summary": "Create output group",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/media_conversion/converters/{converter}/output_groups"
+    },
+    {
+      "id": "api.37b30ad55cedf43db119",
+      "product": "Media Conversion",
+      "method": "DELETE",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/storages",
+      "summary": "Delete storages in bulk",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/media_conversion/converters/{converter}/storages"
+    },
+    {
+      "id": "api.da9155f1ba4e4d3e784b",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/storages",
+      "summary": "List storages",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/converters/{converter}/storages"
+    },
+    {
+      "id": "api.e5ab5cee4b3f6563b89a",
+      "product": "Media Conversion",
+      "method": "POST",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/storages",
+      "summary": "Create storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/media_conversion/converters/{converter}/storages"
+    },
+    {
+      "id": "api.4652fbb2ef224a170231",
+      "product": "Media Conversion",
+      "method": "POST",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/storages/test",
+      "summary": "Preview storage connection",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/media_conversion/converters/{converter}/storages/test"
+    },
+    {
+      "id": "api.63276cb5b45c19041d83",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/workflows",
+      "summary": "List workflows",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/converters/{converter}/workflows"
+    },
+    {
+      "id": "api.1410ad10d5a057d851d8",
+      "product": "Media Conversion",
+      "method": "POST",
+      "path": "/1/public_clouds/media_conversion/converters/{converter}/workflows",
+      "summary": "Create workflow",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/media_conversion/converters/{converter}/workflows"
+    },
+    {
+      "id": "api.e16ada8f71b1eb9cd98e",
+      "product": "Media Conversion",
+      "method": "DELETE",
+      "path": "/1/public_clouds/media_conversion/output_groups/{outputGroup}",
+      "summary": "Delete output group",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/media_conversion/output_groups/{outputGroup}"
+    },
+    {
+      "id": "api.5d847155f5c3f4633d51",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/output_groups/{outputGroup}",
+      "summary": "Show output group",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/output_groups/{outputGroup}"
+    },
+    {
+      "id": "api.89d8450266938185d1d0",
+      "product": "Media Conversion",
+      "method": "PATCH",
+      "path": "/1/public_clouds/media_conversion/output_groups/{outputGroup}",
+      "summary": "Update output group",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/public_clouds/media_conversion/output_groups/{outputGroup}"
+    },
+    {
+      "id": "api.f003fe577ea979a04577",
+      "product": "Media Conversion",
+      "method": "PUT",
+      "path": "/1/public_clouds/media_conversion/output_groups/{outputGroup}",
+      "summary": "Update output group",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/public_clouds/media_conversion/output_groups/{outputGroup}"
+    },
+    {
+      "id": "api.ed2a42e666d77440abca",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/packs",
+      "summary": "List packs",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/packs"
+    },
+    {
+      "id": "api.d19cd01dfec227aad976",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/packs/{pack}",
+      "summary": "Show pack",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/packs/{pack}"
+    },
+    {
+      "id": "api.e43b022e574b40e92726",
+      "product": "Media Conversion",
+      "method": "DELETE",
+      "path": "/1/public_clouds/media_conversion/projects/{project}/converters",
+      "summary": "Delete converters in bulk",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/media_conversion/projects/{project}/converters"
+    },
+    {
+      "id": "api.91523b197facced18733",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/projects/{project}/converters",
+      "summary": "List converters",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/projects/{project}/converters"
+    },
+    {
+      "id": "api.1d372d71ea0b6c72947e",
+      "product": "Media Conversion",
+      "method": "POST",
+      "path": "/1/public_clouds/media_conversion/projects/{project}/converters",
+      "summary": "Create converter",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/media_conversion/projects/{project}/converters"
+    },
+    {
+      "id": "api.7b2ff45135da1ce87d1f",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/runs/{run}",
+      "summary": "Show run",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/runs/{run}"
+    },
+    {
+      "id": "api.e3be3c17a26684d59a3e",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/runs/{run}/payload",
+      "summary": "Retrieve the payload of a workflow run",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/runs/{run}/payload"
+    },
+    {
+      "id": "api.842524c9b174c7f26cd7",
+      "product": "Media Conversion",
+      "method": "DELETE",
+      "path": "/1/public_clouds/media_conversion/storages/{storage}",
+      "summary": "Delete storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/media_conversion/storages/{storage}"
+    },
+    {
+      "id": "api.704b7ff6c6a8fe5f6db2",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/storages/{storage}",
+      "summary": "Show storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/storages/{storage}"
+    },
+    {
+      "id": "api.31bd857add27162af165",
+      "product": "Media Conversion",
+      "method": "PATCH",
+      "path": "/1/public_clouds/media_conversion/storages/{storage}",
+      "summary": "Update storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/public_clouds/media_conversion/storages/{storage}"
+    },
+    {
+      "id": "api.81c6d903b3365c43db0d",
+      "product": "Media Conversion",
+      "method": "PUT",
+      "path": "/1/public_clouds/media_conversion/storages/{storage}",
+      "summary": "Update storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/public_clouds/media_conversion/storages/{storage}"
+    },
+    {
+      "id": "api.eb52ce903d2e79e3364d",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/storages/{storage}/browse",
+      "summary": "Browse storage directory",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/storages/{storage}/browse"
+    },
+    {
+      "id": "api.c89f6f6cce8486d44adc",
+      "product": "Media Conversion",
+      "method": "POST",
+      "path": "/1/public_clouds/media_conversion/storages/{storage}/test",
+      "summary": "Test storage connection",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/media_conversion/storages/{storage}/test"
+    },
+    {
+      "id": "api.c00bbd3a3c25d72672eb",
+      "product": "Media Conversion",
+      "method": "PATCH",
+      "path": "/1/public_clouds/media_conversion/workflows/{workflow}",
+      "summary": "Run workflow action",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/public_clouds/media_conversion/workflows/{workflow}"
+    },
+    {
+      "id": "api.ccf440efe72366d4d435",
+      "product": "Media Conversion",
+      "method": "PUT",
+      "path": "/1/public_clouds/media_conversion/workflows/{workflow}",
+      "summary": "Run workflow action",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/1/public_clouds/media_conversion/workflows/{workflow}"
+    },
+    {
+      "id": "api.59b33464b650829abe65",
+      "product": "Media Conversion",
+      "method": "GET",
+      "path": "/1/public_clouds/media_conversion/{publicCloud}/converters",
+      "summary": "List converters",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/media_conversion/{publicCloud}/converters"
     },
     {
       "id": "api.a1937a4b0bdbcdd3890a",
@@ -2208,8 +2792,16 @@
       "product": "Newsletter",
       "method": "POST",
       "path": "/1/newsletters/{domain}/campaigns/{campaign}/template/{template}",
-      "summary": "Create template from campaign",
+      "summary": "Create template and assign to campaign",
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/newsletters/{domain}/campaigns/{campaign}/template/{template}"
+    },
+    {
+      "id": "api.f1e13058925b522eb6b1",
+      "product": "Newsletter",
+      "method": "POST",
+      "path": "/1/newsletters/{domain}/campaigns/{campaign}/template/{template}/convert",
+      "summary": "Convert old template to new builder",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/newsletters/{domain}/campaigns/{campaign}/template/{template}/convert"
     },
     {
       "id": "api.fda71af42e33ef09d858",
@@ -2828,6 +3420,30 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/projects"
     },
     {
+      "id": "api.3286512e1edf05182a91",
+      "product": "Public Cloud",
+      "method": "GET",
+      "path": "/1/public_clouds/s3aas",
+      "summary": "List All Object Storages",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/s3aas"
+    },
+    {
+      "id": "api.cfc6df8434c63d3897d6",
+      "product": "Public Cloud",
+      "method": "GET",
+      "path": "/1/public_clouds/s3aas/prices",
+      "summary": "Get Prices",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/s3aas/prices"
+    },
+    {
+      "id": "api.551c2c6d2dc6610a04a2",
+      "product": "Public Cloud",
+      "method": "GET",
+      "path": "/1/public_clouds/s3aas/regions",
+      "summary": "Get Regions",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/s3aas/regions"
+    },
+    {
       "id": "api.aa291e8c633a0b94cbaa",
       "product": "Public Cloud",
       "method": "GET",
@@ -2890,6 +3506,30 @@
       "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}",
       "summary": "Update project",
       "documentation": "https://developer.infomaniak.com/docs/api/patch/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}"
+    },
+    {
+      "id": "api.2dd4a94f6c9dc2167b59",
+      "product": "Public Cloud",
+      "method": "GET",
+      "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials",
+      "summary": "List Credentials",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials"
+    },
+    {
+      "id": "api.173d05871983c316cd8a",
+      "product": "Public Cloud",
+      "method": "POST",
+      "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials",
+      "summary": "Create Credential",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials"
+    },
+    {
+      "id": "api.359ad7efee041e871d96",
+      "product": "Public Cloud",
+      "method": "DELETE",
+      "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials/{access_id}",
+      "summary": "Delete Credential",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials/{access_id}"
     },
     {
       "id": "api.6fedb8f4b8f67dbbf4db",
@@ -3234,6 +3874,46 @@
       "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/kube_config",
       "summary": "Download Kubernetes Service Configuration",
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/kube_config"
+    },
+    {
+      "id": "api.21f833cddf4e1e18c9d5",
+      "product": "Public Cloud",
+      "method": "GET",
+      "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas",
+      "summary": "List Object Storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas"
+    },
+    {
+      "id": "api.49469f6b4e11750e939b",
+      "product": "Public Cloud",
+      "method": "POST",
+      "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas",
+      "summary": "Create Object Storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas"
+    },
+    {
+      "id": "api.2241eabd805f40577ea4",
+      "product": "Public Cloud",
+      "method": "DELETE",
+      "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}",
+      "summary": "Delete Object Storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}"
+    },
+    {
+      "id": "api.ad59bb3f140d6c4fc30c",
+      "product": "Public Cloud",
+      "method": "GET",
+      "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}",
+      "summary": "Get Object Storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}"
+    },
+    {
+      "id": "api.84a02663b063b40fdfe1",
+      "product": "Public Cloud",
+      "method": "PATCH",
+      "path": "/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}",
+      "summary": "Update Object Storage",
+      "documentation": "https://developer.infomaniak.com/docs/api/patch/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}"
     },
     {
       "id": "api.2848fd4451434225c6be",
@@ -3760,7 +4440,7 @@
       "product": "Streaming radio",
       "method": "POST",
       "path": "/1/radios/{radio_product_id}/stations/{station_id}/autodj/playing_playlist/generate",
-      "summary": "Generate Playlist",
+      "summary": "Deprecated alias of POST .../autodj/regenerate",
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/radios/{radio_product_id}/stations/{station_id}/autodj/playing_playlist/generate"
     },
     {
@@ -3850,6 +4530,14 @@
       "path": "/1/radios/{radio_product_id}/stations/{station_id}/autodj/playlists/{playlist_id}/medias",
       "summary": "This endpoint allows you to list AutoDJ medias in playlist",
       "documentation": "https://developer.infomaniak.com/docs/api/get/1/radios/{radio_product_id}/stations/{station_id}/autodj/playlists/{playlist_id}/medias"
+    },
+    {
+      "id": "api.3475c63bd6908f2ed249",
+      "product": "Streaming radio",
+      "method": "POST",
+      "path": "/1/radios/{radio_product_id}/stations/{station_id}/autodj/regenerate",
+      "summary": "Regenerate AutoDJ grid",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/1/radios/{radio_product_id}/stations/{station_id}/autodj/regenerate"
     },
     {
       "id": "api.8df4763a2d4c1020215d",
@@ -5804,6 +6492,46 @@
       "documentation": "https://developer.infomaniak.com/docs/api/post/1/swiss_backups/{swiss_backup_id}/slots/{slot_id}/request_password"
     },
     {
+      "id": "api.951c70f697bbaeeabcb6",
+      "product": "Tools",
+      "method": "GET",
+      "path": "/2/faqs",
+      "summary": "Search published faqs",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/faqs"
+    },
+    {
+      "id": "api.ff2e2fa2c04660670c7c",
+      "product": "Tools",
+      "method": "GET",
+      "path": "/2/faqs/popular",
+      "summary": "Popular faqs",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/faqs/popular"
+    },
+    {
+      "id": "api.dae2c4363ddbf54fca19",
+      "product": "Tools",
+      "method": "GET",
+      "path": "/2/faqs/services",
+      "summary": "List all faqs services",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/faqs/services"
+    },
+    {
+      "id": "api.5506fe823e70c6ef8064",
+      "product": "Tools",
+      "method": "GET",
+      "path": "/2/faqs/services/{service}",
+      "summary": "List faqs by service",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/faqs/services/{service}"
+    },
+    {
+      "id": "api.17effd97f7789a57e5b2",
+      "product": "Tools",
+      "method": "GET",
+      "path": "/2/faqs/{faq}",
+      "summary": "Show a faq",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/faqs/{faq}"
+    },
+    {
       "id": "api.32d00be103961d3feb10",
       "product": "Url shortener",
       "method": "GET",
@@ -7716,6 +8444,22 @@
       "documentation": "https://developer.infomaniak.com/docs/api/put/2/vod/callbacks/{callback}"
     },
     {
+      "id": "api.c077284046361700389d",
+      "product": "VOD",
+      "method": "GET",
+      "path": "/2/vod/callbacks/{callback}/secrets",
+      "summary": "Show the secrets of the callback",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/callbacks/{callback}/secrets"
+    },
+    {
+      "id": "api.5e715b76f74c1f860317",
+      "product": "VOD",
+      "method": "GET",
+      "path": "/2/vod/catalog",
+      "summary": "Get the VOD shop catalog",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/catalog"
+    },
+    {
       "id": "api.7e85edf50aff010ba636",
       "product": "VOD",
       "method": "GET",
@@ -7812,6 +8556,14 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/channels/{channel}/browse/tree"
     },
     {
+      "id": "api.23b5c7f71b2223d7d31f",
+      "product": "VOD",
+      "method": "DELETE",
+      "path": "/2/vod/channels/{channel}/callbacks",
+      "summary": "Bulk delete callbacks",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/2/vod/channels/{channel}/callbacks"
+    },
+    {
       "id": "api.9b0aedfd548f139673aa",
       "product": "VOD",
       "method": "GET",
@@ -7826,6 +8578,22 @@
       "path": "/2/vod/channels/{channel}/callbacks",
       "summary": "Create callback",
       "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/channels/{channel}/callbacks"
+    },
+    {
+      "id": "api.33ea44b458a653bc5a2d",
+      "product": "VOD",
+      "method": "PUT",
+      "path": "/2/vod/channels/{channel}/callbacks",
+      "summary": "Bulk update callbacks",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/2/vod/channels/{channel}/callbacks"
+    },
+    {
+      "id": "api.e2f9c058fd8eb56062d5",
+      "product": "VOD",
+      "method": "GET",
+      "path": "/2/vod/channels/{channel}/catalog",
+      "summary": "Get the VOD shop catalog",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/channels/{channel}/catalog"
     },
     {
       "id": "api.229ef732b1f185902c3d",
@@ -8084,12 +8852,36 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/channels/{channel}/shares"
     },
     {
+      "id": "api.9d618a0aa4eb21b696ad",
+      "product": "VOD",
+      "method": "POST",
+      "path": "/2/vod/channels/{channel}/topics",
+      "summary": "Get or open a temporary realtime topic",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/channels/{channel}/topics"
+    },
+    {
+      "id": "api.c6b8385202f5bb47169c",
+      "product": "VOD",
+      "method": "DELETE",
+      "path": "/2/vod/chapters/{chapter}",
+      "summary": "Delete a chapter",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/2/vod/chapters/{chapter}"
+    },
+    {
       "id": "api.0aacaedad7ef8125a77f",
       "product": "VOD",
       "method": "GET",
       "path": "/2/vod/chapters/{chapter}",
       "summary": "Show chapter details",
       "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/chapters/{chapter}"
+    },
+    {
+      "id": "api.ec8923f4f30a573244a6",
+      "product": "VOD",
+      "method": "PUT",
+      "path": "/2/vod/chapters/{chapter}",
+      "summary": "Update chapter details",
+      "documentation": "https://developer.infomaniak.com/docs/api/put/2/vod/chapters/{chapter}"
     },
     {
       "id": "api.2e50acd1f5b6ea659537",
@@ -8266,22 +9058,6 @@
       "path": "/2/vod/folders/{folder}/unlock",
       "summary": "Unlocks the provided folder",
       "documentation": "https://developer.infomaniak.com/docs/api/put/2/vod/folders/{folder}/unlock"
-    },
-    {
-      "id": "api.889b21b0f1539e468a51",
-      "product": "VOD",
-      "method": "POST",
-      "path": "/2/vod/folders/{folder}/upload",
-      "summary": "Import a media from an upload source",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/folders/{folder}/upload"
-    },
-    {
-      "id": "api.3df62f9eeaa29cdfbf0f",
-      "product": "VOD",
-      "method": "POST",
-      "path": "/2/vod/folders/{folder}/upload/session",
-      "summary": "Create a chunked upload session",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/folders/{folder}/upload/session"
     },
     {
       "id": "api.2abf1a4a0a07c5f09916",
@@ -8468,12 +9244,28 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/media/{media}/access"
     },
     {
+      "id": "api.e90d0ea0c49a6213dc40",
+      "product": "VOD",
+      "method": "DELETE",
+      "path": "/2/vod/media/{media}/chapters",
+      "summary": "Bulk delete chapters",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/2/vod/media/{media}/chapters"
+    },
+    {
       "id": "api.f1f8d47be0abd3937d81",
       "product": "VOD",
       "method": "GET",
       "path": "/2/vod/media/{media}/chapters",
       "summary": "List chapters",
       "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/media/{media}/chapters"
+    },
+    {
+      "id": "api.6ee71ec34b1269f7023b",
+      "product": "VOD",
+      "method": "POST",
+      "path": "/2/vod/media/{media}/chapters",
+      "summary": "Create chapter",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/media/{media}/chapters"
     },
     {
       "id": "api.37ddd41822fd1e51b0b7",
@@ -8604,12 +9396,28 @@
       "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/media/{media}/subtitles"
     },
     {
+      "id": "api.3fb378c374f1b124873f",
+      "product": "VOD",
+      "method": "POST",
+      "path": "/2/vod/media/{media}/subtitles/generate",
+      "summary": "Generate AI subtitles",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/media/{media}/subtitles/generate"
+    },
+    {
       "id": "api.318e9d133ff22fbecfd2",
       "product": "VOD",
       "method": "POST",
       "path": "/2/vod/media/{media}/suggest",
       "summary": "Attach suggested media",
       "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/media/{media}/suggest"
+    },
+    {
+      "id": "api.961056c1064d0a3e8c5c",
+      "product": "VOD",
+      "method": "GET",
+      "path": "/2/vod/media/{media}/summary",
+      "summary": "Summarize the media",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/media/{media}/summary"
     },
     {
       "id": "api.cc0b36629dea7ee2983d",
@@ -8628,20 +9436,12 @@
       "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/media/{media}/token"
     },
     {
-      "id": "api.929d242f94977c623f93",
+      "id": "api.bea6530bc28cf02d9be4",
       "product": "VOD",
-      "method": "POST",
-      "path": "/2/vod/media/{media}/upload",
-      "summary": "Replace the source of an existing media in a single request",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/media/{media}/upload"
-    },
-    {
-      "id": "api.84541e982fa95e19c2da",
-      "product": "VOD",
-      "method": "POST",
-      "path": "/2/vod/media/{media}/upload/session",
-      "summary": "Create a chunked upload session replacing the source of an existing media",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/media/{media}/upload/session"
+      "method": "GET",
+      "path": "/2/vod/media/{media}/transcription-status",
+      "summary": "Get the AI transcription status of the media",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/media/{media}/transcription-status"
     },
     {
       "id": "api.c73dd723980c0203713f",
@@ -8746,6 +9546,30 @@
       "path": "/2/vod/mixtapes/{mixtape}/media/{media}/move",
       "summary": "Move a manually attached media in mixtape",
       "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/mixtapes/{mixtape}/media/{media}/move"
+    },
+    {
+      "id": "api.b937e8d158b9c5656021",
+      "product": "VOD",
+      "method": "DELETE",
+      "path": "/2/vod/mixtapes/{mixtape}/shares",
+      "summary": "Bulk delete mixtape shares",
+      "documentation": "https://developer.infomaniak.com/docs/api/delete/2/vod/mixtapes/{mixtape}/shares"
+    },
+    {
+      "id": "api.d83f64f68958d68650a9",
+      "product": "VOD",
+      "method": "GET",
+      "path": "/2/vod/mixtapes/{mixtape}/shares",
+      "summary": "List mixtape shares",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/mixtapes/{mixtape}/shares"
+    },
+    {
+      "id": "api.6e4a9bddfc8e53c3c587",
+      "product": "VOD",
+      "method": "POST",
+      "path": "/2/vod/mixtapes/{mixtape}/shares",
+      "summary": "Share mixtape",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/mixtapes/{mixtape}/shares"
     },
     {
       "id": "api.f27f68c02544de74d394",
@@ -9188,36 +10012,20 @@
       "documentation": "https://developer.infomaniak.com/docs/api/put/2/vod/subtitles/{subtitle}"
     },
     {
+      "id": "api.8af0379e86e1c1b9d71c",
+      "product": "VOD",
+      "method": "POST",
+      "path": "/2/vod/subtitles/{subtitle}/translations",
+      "summary": "Translate an AI subtitle",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/subtitles/{subtitle}/translations"
+    },
+    {
       "id": "api.c99a971e973fe7afc325",
       "product": "VOD",
       "method": "GET",
       "path": "/2/vod/thumbnails/{thumbnail}",
       "summary": "Show thumbnail details",
       "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/thumbnails/{thumbnail}"
-    },
-    {
-      "id": "api.9e4d8869121b3fceb46b",
-      "product": "VOD",
-      "method": "GET",
-      "path": "/2/vod/uploads/{upload}/chunk",
-      "summary": "Chunk existence check for resumable.js clients (testChunks, resume support)",
-      "documentation": "https://developer.infomaniak.com/docs/api/get/2/vod/uploads/{upload}/chunk"
-    },
-    {
-      "id": "api.cee6c23f0775cf4b2d7e",
-      "product": "VOD",
-      "method": "POST",
-      "path": "/2/vod/uploads/{upload}/chunk",
-      "summary": "Store an upload chunk",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/uploads/{upload}/chunk"
-    },
-    {
-      "id": "api.41983c53d3bbb02f38ef",
-      "product": "VOD",
-      "method": "POST",
-      "path": "/2/vod/uploads/{upload}/finalize",
-      "summary": "Finalize a chunked upload",
-      "documentation": "https://developer.infomaniak.com/docs/api/post/2/vod/uploads/{upload}/finalize"
     },
     {
       "id": "api.448fd110196bcaf2442b",
@@ -11476,6 +12284,30 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/2/drive/{drive_id}/statistics/activities/users"
     },
     {
+      "id": "api.2f3ec5ee43e79e55a1ce",
+      "product": "kDrive",
+      "method": "GET",
+      "path": "/2/drive/{drive_id}/statistics/counts",
+      "summary": "Chart : files count",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/drive/{drive_id}/statistics/counts"
+    },
+    {
+      "id": "api.0196a619a0b4e135dba7",
+      "product": "kDrive",
+      "method": "GET",
+      "path": "/2/drive/{drive_id}/statistics/counts/current",
+      "summary": "Current files counts",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/drive/{drive_id}/statistics/counts/current"
+    },
+    {
+      "id": "api.164ca6e3c6c0100059ab",
+      "product": "kDrive",
+      "method": "GET",
+      "path": "/2/drive/{drive_id}/statistics/counts/export",
+      "summary": "Export : files count",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/2/drive/{drive_id}/statistics/counts/export"
+    },
+    {
       "id": "api.0681b96fca08cbd82327",
       "product": "kDrive",
       "method": "GET",
@@ -11732,6 +12564,14 @@
       "documentation": "https://developer.infomaniak.com/docs/api/get/3/drive/{drive_id}/files/favorites"
     },
     {
+      "id": "api.81a5a02217ff2fefca05",
+      "product": "kDrive",
+      "method": "GET",
+      "path": "/3/drive/{drive_id}/files/file_types",
+      "summary": "Count file by types",
+      "documentation": "https://developer.infomaniak.com/docs/api/get/3/drive/{drive_id}/files/file_types"
+    },
+    {
       "id": "api.833b778aa38c0a81c4d1",
       "product": "kDrive",
       "method": "GET",
@@ -11890,6 +12730,14 @@
       "path": "/3/drive/{drive_id}/files/{file_id}/count",
       "summary": "Count element in directory",
       "documentation": "https://developer.infomaniak.com/docs/api/get/3/drive/{drive_id}/files/{file_id}/count"
+    },
+    {
+      "id": "api.3ffb414ec17f3642bbd4",
+      "product": "kDrive",
+      "method": "POST",
+      "path": "/3/drive/{drive_id}/files/{file_id}/created-at",
+      "summary": "Update creation date",
+      "documentation": "https://developer.infomaniak.com/docs/api/post/3/drive/{drive_id}/files/{file_id}/created-at"
     },
     {
       "id": "api.a62f78bd28300056cb17",

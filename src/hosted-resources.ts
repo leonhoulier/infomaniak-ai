@@ -3,22 +3,27 @@ import { domainToASCII } from "node:url";
 import { PluginError } from "./errors.js";
 import { list, object, type Api } from "./provider.js";
 
+import type { HealthResources } from "./hosted-health.js";
+export const HEALTH_SCOPE = "infomaniak:read:health";
 export const DNS_SCOPE = "infomaniak:write:dns";
 export const MAIL_SCOPE = "infomaniak:write:mail";
 export const DEPLOY_SCOPE = "infomaniak:deploy";
-export const RESOURCE_SCOPES = [DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE];
+export const RESOURCE_SCOPES = [HEALTH_SCOPE, DNS_SCOPE, MAIL_SCOPE, DEPLOY_SCOPE];
 export interface MailboxResource {
   hosting: number;
   name: string;
   address: string;
 }
 export interface ResourceConsent {
+  health?: HealthResources;
   zones: string[];
   mailboxes: MailboxResource[];
   deployments?: { runner: string; app: string }[];
   deploymentEnrollment?: boolean;
 }
 export function domainName(input: string): string {
+  if (/[\s\/:@?#%\\]/.test(input.trim()))
+    throw new PluginError("invalid_input", "Enter only the exact domain name.");
   const value = domainToASCII(input.trim().toLowerCase().replace(/\.$/, ""));
   if (
     value.length < 3 ||
