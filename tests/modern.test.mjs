@@ -7,7 +7,7 @@ const modern = { pin: "2026-07-28" };
 async function connect(
   t,
   f,
-  { mode = modern, confirm, extensions = [], access = f.access, intercept } = {},
+  { mode = modern, confirm, extensions = [], access = f.access, intercept, restart = false } = {},
 ) {
   const log = [];
   const client = new Client(
@@ -20,7 +20,11 @@ async function connect(
   );
   if (confirm) client.setRequestHandler("elicitation/create", confirm);
   const transport = new StreamableHTTPClientTransport(new URL("/mcp", f.origin), {
-    requestInit: { headers: { authorization: "Bearer " + access } },
+    // The test runner and both clients share Node's HTTP pool. During a
+    // restart, keep the next signed poll off a closed client socket.
+    requestInit: {
+      headers: { authorization: "Bearer " + access, ...(restart ? { connection: "close" } : {}) },
+    },
     fetch: async (url, init) => {
       assert.equal(new URL(url instanceof Request ? url.url : url).origin, f.origin.origin);
       const body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
@@ -254,6 +258,7 @@ for (const cancel of [true, false])
       const tasks = new TasksClientExtension();
       const { client } = await connect(t, f, {
         extensions: [tasks],
+        restart: !cancel,
         confirm: async () => ({ action: "accept", content: {} }),
       });
       const proposed = await call(client, "infomaniak_plan", {
@@ -282,7 +287,7 @@ for (const cancel of [true, false])
         f.grant.expires,
       );
       const foreign = new TasksClientExtension();
-      await connect(t, f, { access: key, extensions: [foreign] });
+      await connect(t, f, { access: key, extensions: [foreign], restart: !cancel });
       await assert.rejects(foreign.get(task.taskId));
       await assert.rejects(foreign.cancel(task.taskId));
       if (cancel) {
