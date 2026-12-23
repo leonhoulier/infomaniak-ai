@@ -48,3 +48,10 @@ claude plugin validate .
 Do not commit secrets, real account fixtures, generated build output or install
 state. No generated-code footers or co-author trailers are added automatically.
 Use [the private security reporting route](SECURITY.md) for vulnerabilities.
+
+## Release notes
+
+When preparing a release, add an entry at the top of the [changelog](CHANGELOG.md).
+Describe what users can do differently and any steps they need to take when
+upgrading. Link to the GitHub release and the comparison with the previous tag.
+Use the UTC publication date and group untagged work under the release that shipped it.

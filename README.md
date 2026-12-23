@@ -5,6 +5,7 @@ Independent, unofficial and open source. Built by [Léon Houlier](https://leonho
 
 **[Connect to Infomaniak MCP](https://infomaniak-mcp.com)** ·
 [Latest release](https://github.com/leonhoulier/infomaniak-ai/releases/latest) ·
+[Changelog](CHANGELOG.md) ·
 [Plugin downloads](https://infomaniak-mcp.com/plugins) ·
 [Contribute](CONTRIBUTING.md) ·
 [API reference](https://infomaniak-mcp.com/api) ·
