@@ -21,8 +21,8 @@ connections never gain resources during an upgrade. Each exact write still needs
 independent confirmation: the client’s own dialog when form elicitation is
 negotiated, otherwise the private browser review. See [resource workflows](resource-workflows.md),
 [validation evidence](validation.md) and `/clients/status.json` for the qualification
-boundary. Native Codex OAuth and a tool call have been verified; other native
-clients and independent security review remain under qualification.
+boundary. Earlier Codex tests verified OAuth and a tool call. Check the client table
+for the specific versions and the steps that still need testing.
 
 For a private browser walkthrough with demo data or your own read-only account,
 see [testing the hosted experience](testing.md). The one-command preview does not
@@ -88,8 +88,9 @@ The provider binds the client, exact callback, canonical `/mcp` resource audienc
   key. The operator/server can decrypt credentials to make API requests.
 
 A hosted connection cannot select accounts outside its consent or call arbitrary
-API routes. Reads use GET; reviewed DNS and mailbox changes use POST, PUT or DELETE
-after exact browser approval. Fixed deployment actions use a separately paired
+API routes. Reads use GET. DNS and mailbox changes use POST, PUT or DELETE only
+after the user confirms the exact plan in a supported MCP client or browser.
+JSON API changes always use browser approval. Fixed deployment actions use a separately paired
 customer-owned runner. There are no generic SSH, shell or email-message-reading tools. Account/product information
 returned by MCP is available to the AI platform under that platform's terms.
 
@@ -244,8 +245,10 @@ restore operationally before public launch.
   and publication depend on its current workspace/plan and review process.
 - Claude web: add the HTTPS endpoint through its remote MCP/custom connector
   settings, choose automatic client registration and complete the browser consent
-  flow. This build does not support Claude’s published-identity/CIMD mode.
-- Grok web: add a custom MCP connector with the service URL and complete auth.
+  flow. The service also supports selected client metadata documents for Claude
+  and Claude Code.
+- For a Grok bot, follow the [xAI API setup](https://infomaniak-mcp.com/clients/grok).
+  Grok.com and Grok Bot installation have not been verified.
 - Remote-capable coding clients can use the same endpoint and OAuth rather than
   storing a local Infomaniak token.
 
@@ -253,7 +256,7 @@ Protocol tests are not platform certification, native UI validation or a
 marketplace listing. Official references:
 [OpenAI authentication](https://developers.openai.com/plugins/build/auth),
 [Claude remote MCP](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp),
-[Grok connectors](https://docs.x.ai/grok/connectors),
+[xAI remote MCP](https://docs.x.ai/developers/tools/remote-mcp),
 [MCP authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization).
 
 ## New connections

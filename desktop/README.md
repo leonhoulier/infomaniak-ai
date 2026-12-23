@@ -1,6 +1,7 @@
 # Claude Desktop bundle
 
-`npm run package:desktop` builds `artifacts/infomaniak-ai-0.2.0.mcpb`.
+`npm run package:desktop` prints the path to the versioned `.mcpb` in `artifacts/`.
+You can also download the `.mcpb` from the [latest GitHub release](https://github.com/leonhoulier/infomaniak-ai/releases/latest).
 It includes the compiled server and locked production dependencies. Installers
 need no npm commands. The host supplies its Node runtime (22.13 or later).
 The archive is unsigned; it is not a marketplace release.

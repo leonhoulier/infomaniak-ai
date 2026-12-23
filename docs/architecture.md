@@ -1,10 +1,13 @@
 # Architecture
 
-Version 0.2 has three entry modes. Token-only installation provides four read-only
-discovery tools without author-specific configuration, a backend or persistent
-state. An explicitly selected backend enables the original three-tool read-only
-edition with its checksum and GET-only guard. A private policy enables the
-controlled runtime's eight tools over local stdio and authenticated HTTP.
+The [hosted service](hosted.md) binds a connection to one account and the
+resources selected at sign-in. It supports inventory, read-only inspections
+and separately confirmed changes. The [live capability list](https://infomaniak-mcp.com/api/capabilities)
+describes the available operations. Each connection receives only its own grants.
+
+Local setup with a token exposes four discovery tools and two documentation
+tools. An explicit backend keeps its checksum and GET-only guard. A private
+policy enables the controlled runtime over local stdio or authenticated HTTP.
 
 ## Shared execution core
 
@@ -39,8 +42,8 @@ reviewed registry has twelve read and eight write handlers. Hosted checks
 project selected website and S3 metadata using separate read-only handlers.
 DNS uses the same audit logic for named inspection and management grants. Other entries cannot execute, regardless of model arguments.
 
-The gateway keeps a small tool interface: status, search, catalogue, read, plan,
-execute, operation status/reconciliation and cancellation. There is no approval
+The gateway exposes status, search, catalogue, read, documentation search and
+retrieval, planning, execution, reconciliation and cancellation. There is no approval
 tool, arbitrary API path, method selector, shell executor or model-selected code.
 
 ## Provider boundaries and MCP reuse
@@ -109,8 +112,8 @@ fingerprint. The runtime rejects changed definitions, mismatched hashes, stale
 state, expired plans and replayed execution. It rechecks expiry after preflight;
 a queued mutation also has an approval-expiry deadline.
 
-Human approval uses a separate key through a browser form or interactive
-administrator CLI. MCP and provider credentials cannot log in to that interface.
+In the local policy edition, approval uses a separate key through a browser form
+or interactive administrator CLI. MCP and provider credentials cannot log in to that interface.
 Browser approval requires an authenticated same-site session, matching Origin,
 CSRF value, exact plan hash and typed acknowledgement. There is no token returned
 to the model that can mint approval.

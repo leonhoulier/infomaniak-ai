@@ -25,9 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --tag infomaniak-ai:local-0.2.0 .
+      - run: docker build --tag infomaniak-ai:local-test .
       - run: python3 scripts/container-smoke.py
-      - run: python3 scripts/hosted-smoke.py --image infomaniak-ai:local-0.2.0
+      - run: python3 scripts/hosted-smoke.py --image infomaniak-ai:local-test
       - uses: actions/setup-node@v4
         with:
           node-version: 22

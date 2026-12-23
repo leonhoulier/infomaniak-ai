@@ -1,10 +1,14 @@
 # API coverage and write policy
 
-This defines broad API support and the operation admission policy. Version 0.2
-implements full catalogue discovery and 20 reviewed handlers: twelve reads and
-eight independently approved writes. Writes are disabled by default. The original
-three-tool read-only mode remains available. Nothing in this document alone
-enables a route.
+The [hosted service](https://infomaniak-mcp.com/api/capabilities) advertises 16
+read operations and 10 changes across DNS, mail and paired VPS deployments.
+Each connection is limited to the account, resources and permissions granted
+during setup. Every write also needs a separate confirmation.
+
+The shared operation registry in `src/registry.ts` has 12 reads and eight writes.
+The hosted edition selects a subset and adds its own website, storage and
+deployment handlers. The token-only local edition starts with discovery and
+documentation. Catalogue entries alone never enable execution.
 
 ## Catalogue baseline
 

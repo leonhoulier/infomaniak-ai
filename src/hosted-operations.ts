@@ -64,15 +64,19 @@ export function mountOperations(
 ): void {
   const { store, oauth, writes, page, cookie, csrf } = context;
   const canReview = context.canReview ?? ((grant: Grant) => Boolean(writes?.hasAccess(grant)));
-  function session(req: Request) {
+  function browserSession(req: Request) {
     const owner = fingerprint(cookie(req, oauth.manageCookie)),
       browser = store.get<Browser>("browser", owner);
-    if (!browser)
+    return browser ? { owner, browser } : undefined;
+  }
+  function session(req: Request) {
+    const current = browserSession(req);
+    if (!current)
       throw new PluginError(
         "connection_expired",
         "Connect from your AI in this browser to see its private operations page.",
       );
-    return { owner, browser };
+    return current;
   }
   function ownGrant(req: Request, id: string) {
     const { owner, browser } = session(req),
@@ -94,7 +98,19 @@ export function mountOperations(
     return { owner, browser, plan, grant };
   }
   app.get("/operations", (req, res) => {
-    const { owner } = session(req);
+    const current = browserSession(req);
+    if (!current) {
+      res
+        .type("html")
+        .send(
+          page(
+            "Operations",
+            '<h1>Your operations.</h1><p class="lead">Open this page in the browser you used to connect your AI app. If you haven’t connected yet, start with the setup guide.</p><a class="button" href="/#setup">Set up your connection</a>',
+          ),
+        );
+      return;
+    }
+    const { owner } = current;
     const grants = store.list<Grant>("grant").filter((r) => r.value.owner === owner),
       records = store
         .list<ConnectionRecord>("connection-record")

@@ -29,6 +29,8 @@ const plan = () => ({
 test("expired unsent plans are bounded history while pending writes remain retained", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "ik-expired-capacity-"));
   let now = Date.now();
+  // Approval and journal retention must use the same clock, even on a busy runner.
+  t.mock.method(Date, "now", () => now);
   const store = new HostedStore(dir, randomBytes(32), () => now);
   let journal = new HostedWriteJournal(store);
   t.after(async () => {

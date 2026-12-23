@@ -73,6 +73,23 @@ test("Claude clients use native sensitive configuration and never ask setup for 
     code: "native_secret_entry",
   });
 });
+test("Claude Desktop setup and dry run name the bundle for this release", async (t) => {
+  const f = await harness(t);
+  const { version } = JSON.parse(
+    await readFile(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  const filename = `infomaniak-ai-${version}.mcpb`;
+  const path = fileURLToPath(new URL("../artifacts/" + filename, import.meta.url));
+  await setup(["--client", "claude-desktop", "--dry-run"], f.io);
+  assert.equal(JSON.parse(f.output.at(-1)).bundle, path);
+  f.output.length = 0;
+  await setup(["--client", "claude-desktop"], f.io);
+  const message = f.output.join("\n");
+  assert(message.includes("Open " + filename + " in Claude Desktop"));
+  assert(message.includes(path));
+  assert.equal(f.calls.length, 0);
+  assert.equal(f.commands.length, 0);
+});
 test("VS Code installs a native password input and preserves JSONC comments and other servers", async (t) => {
   const f = await harness(t);
   await mkdir(join(f.directory, ".vscode"));

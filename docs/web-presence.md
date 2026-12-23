@@ -1,12 +1,11 @@
 # Website, privacy and discovery
 
-Updated 28 October 2026. This records implementation, not a ranking or compliance
-certification.
+Updated 22 December 2026. This page describes the public website and its checks.
 
 ## Public experience
 
-The homepage puts the MCP URL, copy buttons, client links, Claude Code command
-and API entry point in the first screen. The footer credits Léon Houlier and
+The homepage leads with a Claude Code command and a read-only DNS audit.
+Other clients can copy the hosted URL or use their own setup guide. The footer credits Léon Houlier and
 links to leonhoulier.com. Copy buttons use a small first-party script permitted
 by its exact CSP hash. There are no browser analytics scripts, external fonts,
 replay, advertising cookies or local-storage preferences.
@@ -23,17 +22,17 @@ management cookie. The service respects GPC and DNT on each analytics-generating
 request. This is a request-level choice, not a preference automatically propagated
 from a browser to a separate AI client.
 
-The JSON API now includes read-only hosted access and an optional disposable
-TXT write beta. A fresh write-scoped connection, verified domain consent and
-separate browser approval are required. The policy edition retains its broader
-reviewed handlers. The site distinguishes these scopes.
+The hosted [API reference](https://infomaniak-mcp.com/api) covers selected
+DNS, website and storage checks, mailbox management and paired VPS deployments.
+Inspection grants allow reads only. A JSON write requires a separate plan and
+approval in the consenting browser.
 
 ## Search and AI retrieval
 
 - Page-specific titles, descriptions, canonical URLs and author metadata.
 - Open Graph and Twitter metadata with a first-party 1200 x 630 PNG.
 - SoftwareApplication/Person microdata matching the public product and author.
-- Sitemap with eight public pages, excluding authentication and account pages.
+- The [sitemap](https://infomaniak-mcp.com/sitemap.xml) includes public setup pages and English and French guides. It excludes sign-in and account pages.
 - robots.txt plus noindex headers and markup on private/error pages. Authentication
   remains the actual access boundary; robots.txt is not a security control.
 - A short `/llms.txt` reference with explicit current coverage, auth instructions
@@ -45,11 +44,13 @@ AI recommendation was established by these changes.
 
 ## GitHub
 
-The public repository description, homepage and topics now point to the hosted
-product. Its README leads with the URL, setup command, privacy links and a clear
-hosted-versus-policy comparison. The hosted write beta is described in the README. Application source changes
-were not published by the marketing update; the README states that the hosted
-build is ahead of the public source release.
+The footer links each running version to its GitHub release. The
+[plugin page](https://infomaniak-mcp.com/plugins) links versioned downloads
+and checksums. Compare the public release against the
+[hosted runtime manifest](https://infomaniak-mcp.com/releases/latest.json)
+and the [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/latest).
+The [client table](https://infomaniak-mcp.com/clients) records the version
+tested for each setup or sign-in result.
 
 ## References used
 

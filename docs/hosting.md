@@ -132,7 +132,7 @@ using the same account.
 ## Isolated container check
 
 ```sh
-docker build --tag infomaniak-ai:local-0.2.0 .
+docker build --tag infomaniak-ai:local-test .
 python3 scripts/container-smoke.py
 ```
 

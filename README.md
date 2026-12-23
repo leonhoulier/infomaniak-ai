@@ -1,9 +1,10 @@
 # Infomaniak MCP
 
-Check your Infomaniak DNS from Claude Code, then manage the services you already run.
+Check DNS before a website move, review SSL certificates or inspect S3 backup settings from your AI client.
 Independent, unofficial and open source. Built by [Léon Houlier](https://leonhoulier.com).
 
-**[Try the hosted pilot](https://infomaniak-mcp.com)** ·
+**[Connect to Infomaniak MCP](https://infomaniak-mcp.com)** ·
+[Latest release](https://github.com/leonhoulier/infomaniak-ai/releases/latest) ·
 [Plugin downloads](https://infomaniak-mcp.com/plugins) ·
 [Contribute](CONTRIBUTING.md) ·
 [API reference](https://infomaniak-mcp.com/api) ·
@@ -42,8 +43,7 @@ Follow the [Claude Code guide](https://infomaniak-mcp.com/guides/claude-code),
 [deploy/roll back a VPS app](https://infomaniak-mcp.com/guides/vps-deploy).
 [Ces guides sont aussi disponibles en français](https://infomaniak-mcp.com/fr/guides).
 
-A fresh-client walkthrough recording is still pending. The guides describe the
-implemented workflow; automated fixture tests do not establish native client acceptance.
+See [client compatibility](https://infomaniak-mcp.com/clients) for the versions tested and the steps verified in each app.
 
 | Capability             | Hosted service today                                                                                                                   |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -103,12 +103,14 @@ claude plugin marketplace add leonhoulier/infomaniak-ai
 claude plugin install infomaniak@infomaniak-mcp
 ```
 
-Find the [latest published MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/latest).
-The entry points to the hosted OAuth endpoint; customers do not need an npm
-package. Claude is submitted for review, Cursor has received the publisher application, and OpenAI has an uploaded draft. These are not approved directory listings.
-Repository installation and public downloads are available separately. See the
-[distribution plan](docs/distribution.md) for current submission routes, native
-qualification, review materials and discovery priorities.
+For Codex CLI, install the same plugin from the repository with
+
+```sh
+codex plugin marketplace add leonhoulier/infomaniak-ai
+codex plugin add infomaniak@infomaniak-mcp
+```
+
+The [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/latest) lists the hosted endpoint. You can connect directly or install the plugin for its two skills. Choose one method to avoid duplicate connections. The [distribution guide](docs/distribution.md) tracks client directory reviews separately.
 
 To try the browser experience privately, run `npm run preview` and open
 `http://127.0.0.1:8790`. It uses demo data by default. See
@@ -140,9 +142,10 @@ settings; VS Code uses a native password prompt. Codex and Cursor use hidden
 terminal entry with a private local credential file, outside your project.
 Setup explains where your token goes before asking for it. Never paste it into chat.
 
-For Claude Desktop, build the extension with `npm run package:desktop`, then open
-`artifacts/infomaniak-ai-0.2.0.mcpb`. Dependencies are included; the bundle is
-unsigned and native installation still needs client validation.
+For Claude Desktop, download the unsigned `.mcpb` from the
+[latest release](https://github.com/leonhoulier/infomaniak-ai/releases/latest)
+or run `npm run package:desktop` and open the file it prints under `artifacts/`.
+The bundle includes dependencies. Native installation still needs validation.
 
 Your first question:
 
@@ -150,14 +153,17 @@ Your first question:
 
 Preview any connection with `node dist/server.js setup --client vscode --dry-run`.
 See [the onboarding guide](docs/onboarding.md) for each client, token permissions,
-rotation and removal. No npm or marketplace release is available yet.
+rotation and removal. The local package is distributed through GitHub Releases.
 
 ## JSON write API
 
-The JSON API exposes scoped reads and plan, execute, cancel and reconciliation
-routes. The hosted beta limits writes to a disposable TXT name and uses encrypted
-plans with native client confirmation when form elicitation is negotiated, or browser approval otherwise. The separate policy edition retains its configured
-resource grants and human key. There is no API approval endpoint. See [the write API reference](docs/write-api.md).
+The [hosted JSON API](https://infomaniak-mcp.com/api) uses the same account and
+resource permissions as MCP. Select **Prepare changes** to preview a DNS edit,
+mailbox alias, forwarding update or deployment on a paired runner. Review each
+JSON plan in the browser you used to connect. MCP clients that support native
+confirmation can present the same decision in the client. A model cannot approve
+its own plan. See [resource workflows](docs/resource-workflows.md) and
+[API examples](docs/write-api.md).
 
 ## Advanced: scoped reads and independently approved writes
 
@@ -359,8 +365,7 @@ Run `node dist/server.js --config /private/access.local.json --http`.
 
 See [the Infomaniak VPS deployment guide](docs/hosting.md) for the pinned Docker
 image recipe, Caddy HTTPS proxy, private state, backup and restart procedure.
-Nothing is deployed by building this repository. OAuth-only client onboarding
-and a public managed service remain future work.
+For the shared OAuth service, use the [hosted deployment guide](docs/hosted.md).
 
 ## Build a distributable bundle
 
@@ -368,23 +373,23 @@ and a public managed service remain future work.
 npm run package
 ```
 
-This creates `artifacts/infomaniak-ai-0.2.0.tgz` with compiled code, catalogue,
-skill and plugin manifest. A whitelist excludes tests, local policies, credentials
-and operation databases. The package remains marked private during development
-to prevent accidental registry publication; the local bundle is installable.
-A public registry/marketplace release has not occurred.
+This prints the versioned tarball name under `artifacts/`. The package includes
+the compiled code, catalogue, skill and plugin manifest. Local policies,
+credentials, tests and operation databases stay out of the archive. GitHub
+Releases distributes the installable tarball. The package is unpublished on npm.
 
-To test the bundle in a separate local installation:
+To install the file built from this checkout in a separate directory, run
 
 ```sh
+version=$(node -p "require('./package.json').version")
 npm install --prefix "$HOME/.local/share/infomaniak-ai" \
-  --ignore-scripts ./artifacts/infomaniak-ai-0.2.0.tgz
+  --ignore-scripts "./artifacts/infomaniak-ai-${version}.tgz"
 ```
 
 Configure the MCP client's command as `node`, with the installed absolute
 `node_modules/infomaniak-ai/dist/server.js` path as its argument and your provider
 token in its secret environment. With no policy or backend configuration, this
-starts the four-tool discovery edition. Run `python3 scripts/bundle-smoke.py` to
+starts the six-tool discovery edition. Run `python3 scripts/bundle-smoke.py` to
 check the bundle in a disposable clean Node container using fake credentials.
 
 ## Development

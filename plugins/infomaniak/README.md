@@ -10,18 +10,29 @@ a separately paired runner on your own VPS.
 
 ## Install
 
-Download a versioned archive from [the public plugin page](https://infomaniak-mcp.com/plugins), then import it in your client's plugin uploader. Use the portable ZIP
-for compatible hosts, including Claude, and the OpenAI ZIP for OpenAI's uploader.
-The package contains two skills and one hosted MCP connection.
+Choose one method. The plugin includes two skills and one hosted MCP connection.
 
-You can also add `https://infomaniak-mcp.com/mcp` as a custom remote MCP server.
-See the [client guides](https://infomaniak-mcp.com/clients) for setup instructions
-and the exact qualification status of each client.
+**Claude Code**
+
+```sh
+claude plugin marketplace add leonhoulier/infomaniak-ai
+claude plugin install infomaniak@infomaniak-mcp
+```
+
+**Codex CLI**
+
+```sh
+codex plugin marketplace add leonhoulier/infomaniak-ai
+codex plugin add infomaniak@infomaniak-mcp
+```
+
+**Other clients** can add `https://infomaniak-mcp.com/mcp` as a remote server.
+For clients with a plugin uploader, [download a versioned ZIP](https://infomaniak-mcp.com/plugins)
+and verify its checksum. Choose the portable ZIP for compatible hosts or the
+OpenAI ZIP for OpenAI's uploader. See [client compatibility](https://infomaniak-mcp.com/clients)
+for tested versions and sign-in results. Each directory reviews listings separately.
 
 For development, load this folder with `claude --plugin-dir ./plugins/infomaniak`.
-Claude Code can use `claude plugin marketplace add leonhoulier/infomaniak-ai`
-and `claude plugin install infomaniak@infomaniak-mcp`. This repository installation
-source and archive do not establish a public directory listing.
 
 ## Connect
 

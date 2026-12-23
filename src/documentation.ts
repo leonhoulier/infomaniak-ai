@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 import { z } from "zod";
 import { PluginError } from "./errors.js";
+import { SERVICE_VERSION } from "./version.js";
 
 type Node = DefaultTreeAdapterTypes.Node;
 const FAQ_SEARCH = "https://api.infomaniak.com/2/faqs";
@@ -365,7 +366,7 @@ export class Documentation {
           headers: {
             accept: "text/html",
             "cache-control": "no-cache",
-            "user-agent": "Infomaniak-MCP/0.4.0 (official documentation reader)",
+            "user-agent": `Infomaniak-MCP/${SERVICE_VERSION} (official documentation reader)`,
           },
         });
         if ([301, 302, 303, 307, 308].includes(response.status)) {

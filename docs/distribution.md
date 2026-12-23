@@ -1,15 +1,26 @@
 # Plugin distribution and discovery
 
-Release 0.4.0 adds read-only DNS, website and storage checks, v2 mailbox aliases and dual MCP support. Source, plugin ZIPs and checksums use the existing release path, linked from
-[/plugins](https://infomaniak-mcp.com/plugins). Repository installation and public
-downloads remain separate from directory review and approval.
+The [latest GitHub release](https://github.com/leonhoulier/infomaniak-ai/releases/latest)
+contains both hosted plugin archives, the local runtime, unsigned Desktop bundle,
+source manifest and checksums. The [plugin page](https://infomaniak-mcp.com/plugins)
+links the archives for the running service. Compare the version with
+[the MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/latest)
+and [the runtime manifest](https://infomaniak-mcp.com/releases/latest.json).
 
-On 19 November 2026, version 0.3.8 was published in the
-[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/0.3.8).
-Public API readback confirmed the entry is active and points to the hosted
-endpoint. This is a metadata listing, not a client compatibility certification.
-The hosted plugin also passed Claude Code's strict directory validator and a
-fresh repository installation at 0.3.5. Claude is submitted with its security scan passed and human review pending. Cursor has received the publisher application. OpenAI has an uploaded draft, a verified domain and an authorised read-only scanner connection. Review materials, positive client/write qualification and final OpenAI submission remain pending.
+## Installation evidence
+
+On 22 December 2026, Claude Code 2.1.354 and Codex CLI 0.179.0 each installed
+and enabled plugin 0.4.1 from a local copy of the marketplace in a clean
+profile. The test stopped before account authentication. See the [client
+table](https://infomaniak-mcp.com/clients) for earlier sign-in and tool checks.
+The [0.4.0 release](https://github.com/leonhoulier/infomaniak-ai/releases/tag/v0.4.0)
+introduced read-only DNS, website and storage checks, v2 mailbox aliases and
+dual MCP support. The Registry accepted that release on 21 December 2026.
+
+The last recorded portal checks showed a Claude submission with a passed
+security scan, a Cursor publisher application and an OpenAI draft with a
+verified domain and a read-only scanner connection. These are historical
+milestones. Check each portal before announcing directory approval.
 
 ## Deliverable
 
@@ -25,9 +36,9 @@ Build the submission ZIP with:
 node scripts/package-plugin.mjs
 ```
 
-The two archives in `artifacts/` are `infomaniak-plugin-portable-0.4.0.zip` and
-`infomaniak-plugin-openai-0.4.0.zip`. The portable one targets compatible plugin
-hosts; the OpenAI variant adds the documented OAuth/DCR submission declaration.
+The build prints the versioned names of the portable and OpenAI ZIPs in
+`artifacts/`. The portable package targets compatible plugin hosts. The OpenAI
+package adds the OAuth registration declaration for the submission portal.
 OpenAI documents an MCP-entry vendor extension that the current strict portable
 MCP schema rejects. Keep that addition confined to the OpenAI variant; validate
 it in the submission portal rather than claiming it passes the portable schema.
@@ -46,13 +57,13 @@ a listing in a public directory.
 
 ## Publication routes
 
-| Surface                  | Prepared input                                                    | Next external step                                                                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MCP Registry             | `registry/server.json`; hosted Streamable HTTP, no npm package    | [Latest published version](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/latest); update from a released/deployed tag |
-| Claude                   | Hosted plugin ZIP and repository marketplace                      | Test a clean native plugin install, publish the marketplace files, then submit through the developer directory portal                                                         |
-| ChatGPT and Codex        | OpenAI submission ZIP with OAuth/DCR configuration and onboarding | Verify publisher identity, upload with MCP included, verify domain, connect a dedicated review account, resolve scans, submit and publish after approval                      |
-| Cursor                   | Portable plugin in a public Git repository                        | Test a clean native installation and OAuth flow, then submit the repository for manual marketplace review                                                                     |
-| Grok and other MCP hosts | Existing HTTPS endpoint and client-specific guide                 | Qualify the supported client/API; do not imply a plugin marketplace listing without a verified route                                                                          |
+| Surface           | Available today                                                | What to check next                                                                     |
+| ----------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| MCP Registry      | Public Streamable HTTP endpoint in `registry/server.json`      | Compare the latest active record with the deployed GitHub release.                     |
+| Claude            | Repository marketplace, portable ZIP and direct MCP connection | Verify sign-in and an approved action in the target client. Check the existing review. |
+| ChatGPT and Codex | OpenAI ZIP, direct MCP connection and a Codex marketplace      | Check the current portal draft, reviewer access, scans and native client tests.        |
+| Cursor            | Direct MCP configuration and a portable plugin                 | Confirm publisher status, native sign-in and the marketplace review.                   |
+| Grok              | Remote MCP via the xAI API                                     | Test the intended bot or client separately.                                            |
 
 OpenAI's current public directory is shared by ChatGPT and Codex. A custom MCP
 connection, a local marketplace entry, a portal draft, approval and publication
@@ -65,11 +76,10 @@ operator's live account is not a public reviewer account. Do not weaken producti
 authentication to make review easier. Publish only after the relevant native
 workflows and review requirements have passed.
 
-Registry namespace: `io.github.leonhoulier/infomaniak-mcp`. This is an independent
-publisher namespace, not Infomaniak's official namespace. Verify availability
-and publisher authentication immediately before publishing. The Registry already
-contains the upstream Infomaniak MCP agent; our listing should explain the
-hosted OAuth service, reviewed resource workflows and current guides accurately.
+The [public Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.leonhoulier%2Finfomaniak-mcp/versions/latest)
+uses the independent namespace `io.github.leonhoulier/infomaniak-mcp`.
+The listing points to the hosted OAuth service. Update it after the GitHub
+release and the live runtime agree on the version.
 
 ## Readiness before broad promotion
 
@@ -82,10 +92,8 @@ plugin installation or model-driven workflows in every client. Finish these:
 2. Test a fresh account in each advertised client: install, OAuth, choose an
    account, inspect resources, preview a disposable change, review, execute,
    verify and disconnect. Test explicit read-only and rejected changes too.
-3. Keep dependency advisories clear. The 29 October candidate uses Zod 4.6.7
-   with native schema generation and updated Hono transport dependencies. Its
-   production audit reports zero advisories and the regression suite passes.
-   That is separate from independent security review and deployment verification.
+3. Check dependency advisories with `npm audit --omit=dev` on a clean install
+   of the tagged version. Record the date and results for that release.
 4. Complete recovery and operator checks, then publish the exact verification
    scope and client status. Keep source checks, local packaging, native flows,
    production verification and marketplace approval distinct.
@@ -124,7 +132,7 @@ users more useful information than a list of unsupported API endpoints.
 - [MCP Registry remote-server metadata](https://modelcontextprotocol.io/registry/remote-servers)
 - [MCP Registry publishing](https://modelcontextprotocol.io/registry/quickstart)
 
-## Native confirmation, 0.3.5
+## Native confirmation
 
 Hosted MCP connections negotiating form elicitation can confirm exact writes in
 their client's own dialog. Account/resource consent and credential entry still
@@ -136,8 +144,7 @@ that the UI is usable or that a human approved a live mutation.
 The live 0.3.2 service passed fresh Claude web consent/disconnect, fresh Codex
 browser/native OAuth, scoped preview/refusal/cancel/disconnect, real model status
 and documentation calls, HTTPS and exact runtime-download checks. Its authorised
-TXT test expired without execution. Those results remain prior-release evidence
-for this candidate's changed confirmation flow.
+TXT test expired without execution. Those checks apply to that earlier version.
 
 ## Task-focused rollout
 
@@ -154,8 +161,8 @@ The manually triggered `Publish released MCP metadata` workflow checks that the
 published GitHub release, tagged metadata and live runtime manifest have the same
 version before publishing. It verifies a pinned publisher's Sigstore bundle and
 uses GitHub OIDC; no persistent publisher token or customer credentials are stored
-in repository secrets. The first successful run published 0.3.8 on 19 November 2026. Main includes publication documentation and this CI helper beyond the
-frozen v0.3.8 runtime source; those follow-ups do not alter the deployed image.
+in repository secrets. The first successful run published 0.3.8 on 19 November 2026.
+Compare the Registry response with the tagged manifest after every update.
 
 Other portal states above are the latest recorded checks, not fresh verification
 of an approval. Account access, real native-client cases and reviewer materials

@@ -13,14 +13,12 @@ Sources: [Vercel tools](https://vercel.com/docs/agent-resources/vercel-mcp/tools
 [Cloudflare MCP](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/),
 [Cloudflare agent setup](https://developers.cloudflare.com/agent-setup/).
 
-## Current position
+## Current product and historical comparison
 
-Our shared endpoint has a working OAuth connection, encrypted tenant credentials,
-account/product inventory, progressive API discovery and a verified disposable
-TXT write cycle. New client registrations now offer supported writes by default.
-Existing read-only grants remain unchanged. The runtime still limits hosted writes
-to `_infomaniak-ai-test` in one consented domain. It is a foundation, not a general
-Infomaniak control plane. The 1,620 catalogue entries are not executable coverage.
+The [live capability list](https://infomaniak-mcp.com/api/capabilities) covers
+read-only DNS, website and S3 inspections, confirmed DNS and mailbox changes
+and deployments through an optional runner. Existing grants keep their original
+permissions. The recommendations below reflect the October comparison.
 
 ## Ship in this order
 

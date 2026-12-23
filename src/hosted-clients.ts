@@ -5,7 +5,7 @@ export const SERVICE_VERSION = version;
 
 // Compatibility is evidence, not a promise inferred from the MCP protocol.
 export const CLIENT_QUALIFICATION = {
-  updated: "2026-12-21",
+  updated: "2026-12-22",
   service_version: version,
   protocol: {
     transport: "Streamable HTTP",
@@ -24,7 +24,7 @@ export const CLIENT_QUALIFICATION = {
       setup:
         "Hosted plugin 0.3.2 imported in Claude web: two skills and one connector. Desktop upload chooser did not accept the ZIP.",
       native_oauth:
-        "Plugin/service 0.3.2: fresh Claude web browser consent and disconnect verified; 0.3.3 native confirmation pending",
+        "Consent and disconnect verified on Claude web with 0.3.2. Current native confirmation unverified.",
       native_tools:
         "Six tools discovered on 0.3.2; model call blocked by Claude usage limit. Native confirmation not UI-qualified.",
     },
@@ -32,23 +32,23 @@ export const CLIENT_QUALIFICATION = {
       id: "claude-code",
       guide: "claude",
       name: "Claude Code",
-      version: "2.1.310",
+      version: "2.1.354",
       setup:
-        "Plugin 0.3.2 installed and enabled in an isolated fresh Claude Code profile; OAuth workflow pending",
+        "Plugin 0.4.1 installed and enabled from a local marketplace in a clean CLI profile on 22 December 2026.",
       native_oauth:
-        "Previous service 0.3.x: authenticated read/write test consent; candidate pending",
-      native_tools: "Previous handshake only; model-driven call pending",
+        "Read and write consent tested on 0.3.x. Sign-in on this release is unverified.",
+      native_tools: "Earlier handshake passed. A model-driven call on this release is unverified.",
     },
     {
       id: "codex",
       name: "Codex",
-      version: "0.164.0",
+      version: "CLI 0.179.0",
       setup:
-        "Plugin 0.3.2 installed and enabled from a local marketplace in an isolated fresh CLI profile. Desktop automation unavailable in the test environment.",
+        "Plugin 0.4.1 installed and enabled from a local marketplace in a clean CLI profile on 22 December 2026. Desktop remains unverified.",
       native_oauth:
-        "Plugin/service 0.3.2: fresh browser and native PKCE/DCR consent verified, scoped preview, rejection before approval, cancellation and disconnect passed. Native confirmation in 0.3.3 pending.",
+        "On 0.3.2, browser sign-in, scoped preview, refusal before approval, cancellation and disconnect passed.",
       native_tools:
-        "Plugin/service 0.3.2: model-driven status, documentation search and guide read passed. 0.3.3 native confirmation requires separate UI qualification.",
+        "On 0.3.2, the model checked status, searched documentation and read a guide. Native write confirmation on this release is unverified.",
     },
     {
       id: "cursor",
@@ -70,8 +70,7 @@ export const CLIENT_QUALIFICATION = {
       id: "chatgpt",
       name: "ChatGPT",
       version: "Web checked 2026-10-29",
-      setup:
-        "Private plugin 0.3.2 ZIP imported: one MCP server and two skills. No directory submission.",
+      setup: "Private ZIP import on 0.3.2 showed one MCP server and two skills.",
       native_oauth: "pending",
       native_tools: "pending",
     },
@@ -85,15 +84,15 @@ export const CLIENT_QUALIFICATION = {
     },
   ],
   meaning:
-    "Pending means no completed native sign-in and model-driven tool workflow for this release. Archive import, prior-version RPCs, protocol fixtures and directory approval are separate evidence.",
+    "Results refer to the versions shown. Pending means we have no completed check for that step on this release. Installing a plugin alone does not verify sign-in, tool calls or write confirmation.",
 };
-export function mountClients(app: Express, origin: URL, notice?: string): void {
+export function mountClients(app: Express, origin: URL, notice?: string, guides = false): void {
   app.get("/clients/status.json", (_req, res) => res.json(CLIENT_QUALIFICATION));
   app.get("/clients", (_req, res) =>
     res.type("html").send(
       page(
         "Client compatibility",
-        `<h1>Client compatibility.</h1><p class="lead">Setup instructions and the checks we have actually completed.</p><p>${e(CLIENT_QUALIFICATION.meaning)}</p><div class="table-scroll"><table><thead><tr><th>Client</th><th>Setup</th><th>Native sign-in</th><th>Native tool call</th></tr></thead><tbody>${CLIENT_QUALIFICATION.clients.map((c) => `<tr><td><a href="/clients/${e(c.guide ?? c.id)}">${e(c.name)}</a>${c.version ? `<small>${e(c.version)}</small>` : ""}</td><td>${e(c.setup)}</td><td>${e(c.native_oauth)}</td><td>${e(c.native_tools)}</td></tr>`).join("")}</tbody></table></div><p>Updated ${e(CLIENT_QUALIFICATION.updated)} · service ${e(CLIENT_QUALIFICATION.service_version)}. <a href="/clients/status.json">Machine-readable status</a>.</p>`,
+        `<h1>Client compatibility.</h1><p class="lead">Select a client for setup instructions. The table shows which steps we tested.</p><p>${e(CLIENT_QUALIFICATION.meaning)}</p><div class="table-scroll"><table><thead><tr><th>Client</th><th>Setup</th><th>Native sign-in</th><th>Native tool call</th></tr></thead><tbody>${CLIENT_QUALIFICATION.clients.map((c) => `<tr><td><a href="${guides && c.id === "claude-code" ? "/guides/claude-code" : "/clients/" + e(c.guide ?? c.id)}">${e(c.name)}</a>${c.version ? `<small>${e(c.version)}</small>` : ""}</td><td>${e(c.setup)}</td><td>${e(c.native_oauth)}</td><td>${e(c.native_tools)}</td></tr>`).join("")}</tbody></table></div><p>Page updated ${e(CLIENT_QUALIFICATION.updated)} · service ${e(CLIENT_QUALIFICATION.service_version)}. <a href="/clients/status.json">Machine-readable status</a>.</p>`,
         notice,
         {
           origin: origin.origin,

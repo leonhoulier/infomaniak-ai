@@ -1,6 +1,6 @@
-# Infomaniak AI
+# Infomaniak MCP
 
-Working name. Independent, unofficial open-source plugin. Reuse
+Independent, unofficial open-source plugin. Reuse
 [infomaniak-mcp-agent](https://github.com/Mogacode-ma/infomaniak-mcp-agent) as an
 adapter; keep provider fixes upstream and product workflows here.
 
@@ -29,13 +29,12 @@ The primary public product is a shared service on Infomaniak. Any customer can
 connect their own token through browser consent, without an invitation, private
 account configuration or customer-managed VPS. The [hosted edition](hosted.md)
 implements this self-service OAuth flow with isolated credentials and one
-approved account per connection. The public pilot is deployed and verified at
-`https://infomaniak-mcp.com/mcp`; new client registrations offer read and write access by default, with a
-read-only choice. Version 0.3 supports consented domains and mailbox administration,
-paired customer-owned deployments and private history. Every exact change needs
-independent browser approval. Native compatibility is recorded per client at
-`/clients/status.json`; implemented features and live release evidence remain
-separate. See [resource workflows](resource-workflows.md).
+approved account per connection. The [hosted endpoint](https://infomaniak-mcp.com/#setup)
+offers **List services**, **Inspect a domain** and **Prepare changes**. Inspection
+can check a selected DNS zone, Web Hosting site or S3 bucket. Each change needs
+a separate decision in a capable MCP client or in the browser. The JSON API
+always uses browser review. See [client evidence](https://infomaniak-mcp.com/clients)
+and [resource workflows](resource-workflows.md).
 
 The local plugin needs no hosted service. Each user's MCP client launches it on
 their computer and supplies that user's credentials. This remains a supported
@@ -189,7 +188,7 @@ Do not install a release engine on an existing server as part of API discovery.
 The [hosted signup edition](hosted.md) adds browser consent, standard MCP OAuth
 with S256 PKCE, encrypted per-customer provider tokens, one approved account per
 connection, rotating refresh tokens and deletion/revocation. It starts with four
-read-only discovery tools and reuses the same MCP protocol and provider code.
+discovery tools and two documentation tools. Resource access depends on consent.
 The public pilot has live TLS, consent, MCP read, restart and revocation checks,
 plus a verified isolated restore of its encrypted backup. Native platform sign-in
 qualification and marketplace distribution remain separate work.

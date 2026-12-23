@@ -12,7 +12,7 @@ import time
 import uuid
 
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--image",default="infomaniak-ai:local-0.2.0")
+parser.add_argument("--image",default="infomaniak-ai:local-test")
 args=parser.parse_args()
 name="infomaniak-ai-smoke-"+uuid.uuid4().hex[:12]
 def run(command,stage):

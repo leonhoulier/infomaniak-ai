@@ -22,6 +22,14 @@ def run(command, stage, script=None):
         raise RuntimeError(stage + ' failed: ' + result.stderr[-700:])
     return result.stdout.strip()
 
+def wait_for_health(stage):
+    for _ in range(20):
+        ready = subprocess.run(['docker', 'exec', name, 'node', 'dist/healthcheck.js'], capture_output=True, timeout=10)
+        if ready.returncode == 0:
+            return
+        time.sleep(.25)
+    raise RuntimeError(stage + ' healthcheck failed')
+
 with tempfile.TemporaryDirectory(prefix='ik-hosted-container-') as directory:
     root = Path(directory)
     root.chmod(0o700)
@@ -44,13 +52,7 @@ with tempfile.TemporaryDirectory(prefix='ik-hosted-container-') as directory:
         command[command.index('--tmpfs'):command.index('--tmpfs')] = ['--env', 'INFOMANIAK_HOSTED_DISPOSABLE_DNS_WRITES=false']
     try:
         run(command, 'Hosted start')
-        for attempt in range(20):
-            ready = subprocess.run(['docker', 'exec', name, 'node', 'dist/healthcheck.js'], capture_output=True, timeout=10)
-            if ready.returncode == 0:
-                break
-            time.sleep(.25)
-        else:
-            raise RuntimeError('Hosted healthcheck failed')
+        wait_for_health('Hosted start')
         script = """
 import {request} from 'node:http';
 import {HostedStore,readHostedKey,fingerprint} from './dist/hosted-store.js';
@@ -66,6 +68,14 @@ const call=(path,data,token)=>new Promise((resolve,reject)=>{
 });
 const metadata=await call('/.well-known/oauth-protected-resource/mcp');
 if(metadata.status!==200||JSON.parse(metadata.text).resource!=='https://hosted.example/mcp')throw new Error('Wrong resource metadata');
+const {SERVICE_VERSION:version}=await import('./dist/version.js');
+const release=JSON.parse((await call('/releases/latest.json')).text);
+if(release.version!==version||release.filename!=='infomaniak-ai-'+version+'.tgz')throw new Error('Wrong runtime download');
+const plugins=await call('/plugins');
+const downloads='https://github.com/leonhoulier/infomaniak-ai/releases/download/v'+version+'/';
+for(const file of ['infomaniak-plugin-portable-'+version+'.zip','infomaniak-plugin-openai-'+version+'.zip','SHA256SUMS']){
+  if(plugins.status!==200||!plugins.text.includes('href="'+downloads+file+'"'))throw new Error('Missing plugin link for '+file);
+}
 const denied=await call('/mcp',{jsonrpc:'2.0',id:1,method:'tools/list'});
 if(denied.status!==401||!denied.headers['www-authenticate'].includes('resource_metadata'))throw new Error('Anonymous MCP accepted');
 const tools=await call('/mcp',{jsonrpc:'2.0',id:2,method:'tools/list'},access);
@@ -89,8 +99,7 @@ console.log(JSON.stringify({passed:true,tools:6,writes:false,hosted:true,account
             # An uncleanly stopped writer's encrypted lease must expire before recovery.
             time.sleep(31)
         run(['docker', 'start', name], 'Restart fixture')
-        time.sleep(.5)
-        run(['docker', 'exec', name, 'node', 'dist/healthcheck.js'], 'Restart health')
+        wait_for_health('Hosted restart')
         replay = "import {request} from 'node:http';const access='fixture-hosted-container-connection-credential';\n" + script[script.index('const call='):]
         run(['docker', 'exec', '-i', name, 'node', '--input-type=module'], 'Persisted MCP credential after crash', replay)
         print(json.dumps({**json.loads(result), 'credential_survived_crash': True, 'read_only_root': True, 'crash_restart': True, 'native_platform_signin': False}))

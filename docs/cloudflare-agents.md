@@ -38,10 +38,10 @@ this domain. No paid feature was activated.
 
 ## Baseline before this implementation
 
-Our hosted pilot has four read-only discovery tools, account consent and a
-searchable public API catalogue. It does not yet offer hosted writes, guest SSH,
-application deployment or a hosted agent runtime. Catalogue coverage is not
-executable coverage. A stronger landing page cannot close that gap.
+The initial pilot had four discovery tools and a searchable public API catalogue.
+The [current hosted service](https://infomaniak-mcp.com/api) also supports
+read-only inspections and approved changes to DNS, mail and paired VPS apps.
+The list below preserves the original implementation priorities.
 
 ## Recommended order
 

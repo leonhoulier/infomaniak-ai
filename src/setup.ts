@@ -20,6 +20,7 @@ import { loadProviderSecret } from "./access.js";
 import { PublicApi, RequestQueue, list, object, type Api } from "./provider.js";
 import { PluginError } from "./errors.js";
 import { terminalQuestion } from "./terminal.js";
+import { SERVICE_VERSION } from "./version.js";
 
 export const CLIENTS = [
   "claude-code",
@@ -131,7 +132,7 @@ export function clientPlan(
     return {
       client,
       secret_entry: "Claude Desktop's extension settings",
-      bundle: join(root, "artifacts", "infomaniak-ai-0.2.0.mcpb"),
+      bundle: join(root, "artifacts", `infomaniak-ai-${SERVICE_VERSION}.mcpb`),
     };
   if (client === "vscode")
     return {
@@ -345,7 +346,7 @@ export async function setup(argv: string[], overrides: Partial<SetupIO> = {}): P
     );
   } else if (selected === "claude-desktop") {
     io.say(
-      "Open the supplied infomaniak-ai-0.2.0.mcpb in Claude Desktop, then connect in the extension's private settings. No terminal token entry or server hosting is needed.\nBundle location when built from source:\n  " +
+      `Open ${basename(String(plan.bundle))} in Claude Desktop and enter the token in the extension's private settings.\nBundle location when built from source:\n  ` +
         String(plan.bundle),
     );
   } else if (selected === "vscode") {

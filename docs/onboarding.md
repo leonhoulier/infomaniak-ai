@@ -3,7 +3,8 @@
 The primary public connection uses one shared hosted `/mcp` URL. Every customer
 connects their own Infomaniak account through private browser consent in a
 supported AI app, without an operator invitation, VPS, SSH access or local
-installation. ChatGPT, Claude web and Grok web have connection guides.
+installation. The [setup guides](https://infomaniak-mcp.com/#setup) cover Claude, ChatGPT,
+Codex, Cursor, VS Code and the xAI API for Grok.
 Use `https://infomaniak-mcp.com/mcp` with OAuth and either dynamic client
 registration or a supported client metadata document. The public pilot is live; native app compatibility remains
 listed with its tested version at [client evidence](https://infomaniak-mcp.com/clients).
@@ -12,17 +13,17 @@ websites and backup settings on named resources. **Prepare changes** allows
 previews for the resources you select. Review each plan before confirming.
 See [hosted onboarding and deployment](hosted.md).
 
-For the hosted plugin, import `infomaniak-plugin-portable-0.4.0.zip` in a compatible
-plugin host. The OpenAI-specific archive is `infomaniak-plugin-openai-0.4.0.zip`.
-Claude's plugin uploader uses the portable ZIP and its included Claude metadata.
+Choose **Download portable plugin** on the [plugin page](https://infomaniak-mcp.com/plugins)
+for a compatible host, including the Claude web uploader. For OpenAI's uploader,
+choose **Download OpenAI package**. Check each file against the linked checksums.
 Complete OAuth in the browser; the hosted plugin has no API-token settings field.
 Archive import, account connection and a successful model-driven tool call are
 separate checks. The ZIP is not a local Claude Desktop `.mcpb` extension.
 
 The following guide covers the local alternative. One token, entered privately.
 No hosted service or author account is needed.
-The first connection discovers your accounts and products with four read-only
-tools. It cannot change services. If you have multiple accounts, you choose one.
+The first connection provides six read-only tools for account discovery,
+product inventory, the API catalogue and official documentation. It cannot change services. If you have multiple accounts, you choose one.
 
 ## Start here
 
@@ -37,7 +38,7 @@ node dist/server.js setup
 Choose your AI client. Setup never accepts a token as a command argument and
 never asks you to paste one into chat. It does not launch a browser or silently
 choose an Infomaniak account. An installed local package also exposes
-`infomaniak-ai setup`; there is no npm or marketplace release yet.
+`infomaniak-ai setup`. GitHub Releases distributes the local tarball.
 
 Create your own token using [Infomaniak's API token settings guide](https://www.infomaniak.com/en/support/faq/2582/add-and-manage-infomaniak-api-tokens).
 Account discovery needs the `accounts` scope. Add only product permissions needed

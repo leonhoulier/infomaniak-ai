@@ -367,7 +367,7 @@ export function createHosted(options: HostedOptions): { server: Server; oauth: H
         home(oauth.resource.href, previewNotice, Boolean(writes), Boolean(options.resourceWrites)),
       );
   });
-  mountClients(app, origin, previewNotice);
+  mountClients(app, origin, previewNotice, guides);
   if (guides)
     mountGuides(app, origin, oauth.resource.href, VERSION, previewNotice, (req, key, lang) =>
       count(req, "guide_viewed", undefined, { detail: { guide: key, lang } }),
